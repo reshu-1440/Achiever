@@ -1,0 +1,216 @@
+// Prisma schema for Achiever — Personal Daily Learning & Internship Prep Platform
+// Local-first SQLite database covering all 5 build phases.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Singleton settings row (id = 1)
+model AppSettings {
+  id                Int     @id @default(1)
+  startDate         String  @default("2026-12-09") // YYYY-MM-DD (Day 1)
+  planDays          Int     @default(180)
+  theme             String  @default("dark") // "dark" | "light"
+  lightMode         Boolean @default(false) // Manual exam/light-day toggle
+  examRangesJson    String  @default("[]") // JSON array of { id, label, startDate, endDate }
+  reminderTime      String  @default("18:00")
+  reminderEnabled   Boolean @default(false)
+  weeklyAppTarget   Int     @default(5)
+  geminiApiKey      String?
+  currentStreak     Int     @default(0)
+  longestStreak     Int     @default(0)
+  lastCompletedDate String?
+}
+
+// One row per calendar date (YYYY-MM-DD)
+model DailyPlan {
+  id               Int         @id @default(autoincrement())
+  date             String      @unique // YYYY-MM-DD
+  dayNumber        Int
+  dayType          String      // "WEEKDAY" | "SATURDAY" | "SUNDAY" | "LIGHT"
+  isCompleted      Boolean     @default(false)
+  completedAt      DateTime?
+  reflectionRating Int?        // 1..5 difficulty rating
+  reflectionNote   String?
+  loadAdjustment   Int         @default(0) // -1 = lighter, 0 = normal, +1 = bonus problem
+  tasks            DailyTask[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+// Individual checkable task inside a DailyPlan block
+model DailyTask {
+  id              Int       @id @default(autoincrement())
+  dailyPlanId     Int
+  dailyPlan       DailyPlan @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
+  block           String    // "DSA" | "AI_ML" | "PROJECTS_CAREER" | "ENGLISH" | "REVISION"
+  title           String
+  description     String?
+  link            String?
+  timeBudgetMin   Int
+  sortOrder       Int       @default(0)
+  isCompleted     Boolean   @default(false)
+  isMandatory     Boolean   @default(true)
+  isCarriedOver   Boolean   @default(false)
+  carriedFromDate String?
+  metadataJson    String?   // JSON: { leetcodeNum, topic, difficulty, dsaProblemId, englishType, durationSec }
+  dsaStatus       String?   // "SOLVED" | "NEEDED_HINT" | "COULDNT_SOLVE"
+  dsaPatternNote  String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([dailyPlanId, block])
+}
+
+// Full DSA problem tracker + spaced repetition (1, 3, 7, 21 days)
+model DsaProblem {
+  id           Int      @id @default(autoincrement())
+  leetcodeNum  Int?
+  title        String
+  link         String?
+  topic        String
+  difficulty   String   // "Easy" | "Medium" | "Hard"
+  status       String   @default("TODO") // "TODO" | "SOLVED" | "NEEDED_HINT" | "COULDNT_SOLVE"
+  attempts     Int      @default(1)
+  timeTakenMin Int?
+  patternNote  String?
+  solvedDate   String?  // YYYY-MM-DD
+  revisitOn    String?  // YYYY-MM-DD
+  revisitStage Int      @default(0) // 0=none, 1=+1d, 2=+3d, 3=+7d, 4=+21d
+  isPreloaded  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([topic])
+  @@index([revisitOn])
+}
+
+// AI/ML syllabus checklist
+model AiMlTopic {
+  id              Int     @id @default(autoincrement())
+  month           Int
+  title           String
+  category        String
+  resourcesJson   String  @default("[]")
+  status          String  @default("NOT_STARTED") // "NOT_STARTED" | "IN_PROGRESS" | "DONE"
+  notes           String?
+  miniProjectLink String?
+  sortOrder       Int     @default(0)
+}
+
+// Portfolio / full-stack / ML projects
+model Project {
+  id                Int      @id @default(autoincrement())
+  title             String
+  idea              String
+  stack             String
+  status            String   @default("IDEA") // "IDEA" | "IN_PROGRESS" | "COMPLETED"
+  githubUrl         String?
+  deployUrl         String?
+  resumeBulletsJson String   @default("[]")
+  isSuggested       Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// Daily vocabulary log
+model EnglishVocab {
+  id        Int      @id @default(autoincrement())
+  word      String
+  meaning   String
+  sentence  String
+  date      String   // YYYY-MM-DD
+  createdAt DateTime @default(now())
+}
+
+// Repeated grammar/speaking mistakes log
+model EnglishMistake {
+  id         Int      @id @default(autoincrement())
+  mistake    String
+  correction String
+  note       String?
+  date       String   // YYYY-MM-DD
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+// Speaking topic bank
+model SpeakingPrompt {
+  id           Int     @id @default(autoincrement())
+  category     String  // "SELF_INTRO" | "PROJECT" | "HR" | "TECH"
+  prompt       String
+  lastUsedDate String?
+}
+
+// Singleton profile for self-intro script and weekly confidence scores
+model EnglishProfile {
+  id                   Int      @id @default(1)
+  selfIntroScript      String   @default("")
+  weeklyConfidenceJson String   @default("[]") // JSON array of { weekStart, rating }
+  updatedAt            DateTime @updatedAt
+}
+
+// Internship applications Kanban
+model InternshipApplication {
+  id           Int      @id @default(autoincrement())
+  company      String
+  role         String
+  link         String?
+  stage        String   @default("WISHLIST") // "WISHLIST" | "APPLIED" | "OA_TEST" | "INTERVIEW" | "OFFER" | "REJECTED"
+  appliedDate  String?
+  referral     String?
+  followUpDate String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Resume & online profile checklist
+model ProfileChecklistItem {
+  id        Int     @id @default(autoincrement())
+  title     String
+  category  String
+  url       String?
+  isDone    Boolean @default(false)
+  notes     String?
+  sortOrder Int     @default(0)
+}
+
+// Sunday weekly reviews
+model WeeklyReview {
+  id            Int      @id @default(autoincrement())
+  weekStartDate String   @unique // YYYY-MM-DD
+  wentWell      String
+  wasHard       String
+  toChange      String
+  createdAt     DateTime @default(now())
+}
+
+// Seeded day-by-day roadmap (Days 1-28)
+model RoadmapDay {
+  id             Int    @id @default(autoincrement())
+  dayNumber      Int    @unique
+  weekNumber     Int
+  monthNumber    Int
+  dsaTasksJson   String // JSON array of { leetcodeNum, title, link, topic, difficulty }
+  aimlTasksJson  String // JSON array of { kind: "LEARN" | "CODE", title, description, link? }
+  careerTaskJson String // JSON object { title, description, link? }
+  englishTopic   String
+}
+
+// Seeded week-level templates for Weeks 5-26 (Months 2-6)
+model RoadmapWeekTemplate {
+  id              Int    @id @default(autoincrement())
+  weekNumber      Int    @unique
+  monthNumber     Int
+  dsaTopic        String
+  dsaProblemsJson String // JSON array of { leetcodeNum, title, link, topic, difficulty }
+  aimlFocus       String
+  careerFocus     String
+  englishFocus    String
+}
