@@ -10,6 +10,11 @@ A local-first personal execution system built for a 3rd-year B.Tech CSE (AI & ML
 
 ## Setup & Run Locally
 
+### Quick Windows Scripts (Recommended)
+- **First-time setup (after cloning/copying the repo):** double-click or run `setup.bat` — creates `.env`, installs npm packages, generates the Prisma client, creates `prisma/dev.db`, and seeds the roadmap.
+- **Check prerequisites & launch app:** double-click or run `start.bat` — verifies Node/npm, `.env`, `node_modules`, Prisma client, and `prisma/dev.db` (auto-fixing anything missing), prints both your PC URL and Phone Wi-Fi URL, and starts the server.
+
+### Manual Steps
 1. **Install dependencies:**
    ```bash
    npm install
