@@ -1,0 +1,56 @@
+# Achiever — Daily Learning & Internship Prep Platform
+
+A local-first personal execution system built for a 3rd-year B.Tech CSE (AI & ML) student preparing for software/ML internships over 6 months (starting **Wed, 9 Dec 2026**).
+
+## Tech Stack
+- **Next.js 16 (App Router)** + **TypeScript** + **Tailwind CSS**
+- **SQLite** via **Prisma** (`prisma/dev.db`) — local-first, no cloud account needed
+- **Zod** for request/schema validation
+- **Vitest** for unit testing core scheduling & spaced-repetition logic
+
+## Setup & Run Locally
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Configure environment:**
+   Ensure `.env` exists (already included or copy `.env.example` to `.env`):
+   ```env
+   DATABASE_URL="file:./dev.db"
+   ```
+3. **Generate Prisma client, push schema, and seed the database:**
+   ```bash
+   npm run db:setup
+   ```
+   This seeds:
+   - 36 pre-loaded basic/easy DSA problems (with early spaced-repetition revisits)
+   - Full 28-day roadmap (Days 1–28) with real LeetCode problems
+   - Week-level templates for Weeks 5–26 (Months 2–6)
+   - AI/ML syllabus checklist, 3 suggested projects, English speaking bank, and Profile checklist
+4. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Opening on Your Phone (Same Wi-Fi)
+`npm run dev` binds to `0.0.0.0:3000`. Find your PC's local IPv4 address (run `ipconfig` on Windows) and open `http://<YOUR-PC-IP>:3000` on your phone browser.
+
+## Tests & Quality Checks
+- Run unit tests:
+  ```bash
+  npm test
+  ```
+- Lint & production build check:
+  ```bash
+  npm run lint
+  npm run build
+  ```
+
+## Phased Roadmap
+- **Phase 1 (Complete):** Project setup, full SQLite/Prisma schema, seeded roadmap + 36 starting DSA problems, Today page with 5 time-boxed blocks, per-block Pomodoro timer, mandatory 2-min English speaking countdown, quick Exam/Light mode toggle, streak tracking, and Daily Reflection flow.
+- **Phase 2:** DSA Tracker + Spaced Repetition queue + charts, AI/ML Syllabus Tracker, English & Communication Tracker.
+- **Phase 3:** Projects Tracker, Internship Kanban + Resume Checklist, Progress Dashboard, Sunday Weekly Review.
+- **Phase 4:** Exam date ranges, missed-day carry-over UI, JSON Export/Import backup, Reminders & Settings.
+- **Phase 5 (Optional):** Gemini API integration for AI plan regeneration and "Ask my coach".

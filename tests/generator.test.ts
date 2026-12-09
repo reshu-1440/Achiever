@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { buildPlanBlueprint, RoadmapDayData } from "@/lib/planner/generator";
+
+const sampleRoadmapDay: RoadmapDayData = {
+  dayNumber: 1,
+  weekNumber: 1,
+  monthNumber: 1,
+  dsaTasks: [
+    { leetcodeNum: 1, title: "Two Sum", link: "https://leetcode.com/problems/two-sum/", topic: "Hashing", difficulty: "Easy" },
+    { leetcodeNum: 217, title: "Contains Duplicate", link: "https://leetcode.com/problems/contains-duplicate/", topic: "Hashing", difficulty: "Easy" },
+    { leetcodeNum: 242, title: "Valid Anagram", link: "https://leetcode.com/problems/valid-anagram/", topic: "Strings", difficulty: "Easy" },
+  ],
+  aimlTasks: [
+    { kind: "LEARN", title: "Python & NumPy", description: "Array basics" },
+    { kind: "CODE", title: "NumPy Drills", description: "Vectorized ops" },
+  ],
+  careerTask: { title: "Audit GitHub Profile", description: "Update README" },
+  englishTopic: "Introduce yourself in 2 minutes.",
+};
+
+describe("buildPlanBlueprint", () => {
+  it("generates all 5 blocks on a standard weekday with mandatory 2-min speaking countdown", () => {
+    const plan = buildPlanBlueprint({
+      date: "2026-12-09", // Wednesday -> Day 1
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [],
+      loadAdjustment: 0,
+      roadmapDay: sampleRoadmapDay,
+      weekTemplate: null,
+      revisitProblems: [],
+    });
+
+    expect(plan.dayNumber).toBe(1);
+    expect(plan.dayType).toBe("WEEKDAY");
+    expect(plan.isExamMode).toBe(false);
+
+    const blocks = new Set(plan.tasks.map((t) => t.block));
+    expect(blocks.has("DSA")).toBe(true);
+    expect(blocks.has("AI_ML")).toBe(true);
+    expect(blocks.has("PROJECTS_CAREER")).toBe(true);
+    expect(blocks.has("ENGLISH")).toBe(true);
+    expect(blocks.has("REVISION")).toBe(true);
+
+    const speakingTask = plan.tasks.find(
+      (t) => t.block === "ENGLISH" && t.metadataJson?.includes("RECORDING")
+    );
+    expect(speakingTask).toBeDefined();
+    expect(speakingTask?.isMandatory).toBe(true);
+  });
+
+  it("switches to LIGHT/Exam mode when date is inside an exam range and omits PROJECTS_CAREER", () => {
+    const plan = buildPlanBlueprint({
+      date: "2026-12-09",
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [{ id: "e1", label: "Mid-Sem Exams", startDate: "2026-12-08", endDate: "2026-12-12" }],
+      loadAdjustment: 0,
+      roadmapDay: sampleRoadmapDay,
+      weekTemplate: null,
+      revisitProblems: [],
+    });
+
+    expect(plan.dayType).toBe("LIGHT");
+    expect(plan.isExamMode).toBe(true);
+    expect(plan.activeExamLabel).toBe("Mid-Sem Exams");
+    expect(plan.tasks.filter((t) => t.block === "DSA")).toHaveLength(1);
+    expect(plan.tasks.filter((t) => t.block === "PROJECTS_CAREER")).toHaveLength(0);
+
+    // Mandatory 2-min countdown still present even in Exam mode
+    const speakingTask = plan.tasks.find(
+      (t) => t.block === "ENGLISH" && t.metadataJson?.includes("RECORDING")
+    );
+    expect(speakingTask?.isMandatory).toBe(true);
+  });
+
+  it("caps carried-over tasks at 2 and trims DSA load when loadAdjustment is -1", () => {
+    const plan = buildPlanBlueprint({
+      date: "2026-12-09",
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [],
+      loadAdjustment: -1,
+      roadmapDay: sampleRoadmapDay,
+      weekTemplate: null,
+      revisitProblems: [],
+      carryOverTasks: [
+        { block: "DSA", title: "Old 1", description: null, link: null, timeBudgetMin: 30, carriedFromDate: "2026-12-08", metadataJson: null },
+        { block: "AI_ML", title: "Old 2", description: null, link: null, timeBudgetMin: 30, carriedFromDate: "2026-12-08", metadataJson: null },
+        { block: "PROJECTS_CAREER", title: "Old 3", description: null, link: null, timeBudgetMin: 30, carriedFromDate: "2026-12-08", metadataJson: null },
+      ],
+    });
+
+    // 3 DSA problems reduced by 1 -> 2 DSA problems
+    expect(plan.tasks.filter((t) => t.block === "DSA" && !t.isCarriedOver)).toHaveLength(2);
+    // Max 2 carried-over items
+    expect(plan.tasks.filter((t) => t.isCarriedOver)).toHaveLength(2);
+  });
+
+  it("builds Saturday contest + sprint and Sunday review plans", () => {
+    const saturday = buildPlanBlueprint({
+      date: "2026-12-12",
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [],
+      loadAdjustment: 0,
+      roadmapDay: sampleRoadmapDay,
+      weekTemplate: null,
+      revisitProblems: [],
+    });
+    expect(saturday.dayType).toBe("SATURDAY");
+    expect(saturday.tasks.some((t) => t.title.includes("Contest"))).toBe(true);
+
+    const sunday = buildPlanBlueprint({
+      date: "2026-12-13",
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [],
+      loadAdjustment: 0,
+      roadmapDay: sampleRoadmapDay,
+      weekTemplate: null,
+      revisitProblems: [],
+    });
+    expect(sunday.dayType).toBe("SUNDAY");
+  });
+});
