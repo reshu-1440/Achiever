@@ -40,6 +40,7 @@ export interface TodayMetaDTO {
   longestStreak: number;
   lastCompletedDate: string | null;
   theme: string;
+  hasGeminiKey: boolean;
 }
 
 export interface TodayResponseDTO {

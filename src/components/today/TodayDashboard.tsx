@@ -13,6 +13,7 @@ import { formatReadableDate } from "@/lib/date";
 import { TodayResponseDTO } from "@/types/today";
 import { BlockCard, BlockKey } from "@/components/today/BlockCard";
 import { ReflectionModal } from "@/components/today/ReflectionModal";
+import { AiAssistantBar } from "@/components/ai/AiAssistantBar";
 
 const BLOCK_ORDER: BlockKey[] = [
   "DSA",
@@ -440,6 +441,9 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
           </section>
         </div>
       </div>
+
+      {/* Optional Gemini AI Assistant (Regenerate Tomorrow + Ask Coach) */}
+      <AiAssistantBar hasGeminiKey={data.meta.hasGeminiKey} />
 
       {/* Desktop Keyboard Shortcuts Footer */}
       <div className="hidden md:flex items-center justify-between font-mono text-[12px] text-text-3 pt-1">

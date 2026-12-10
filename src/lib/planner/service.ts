@@ -269,6 +269,7 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
       longestStreak: settings.longestStreak,
       lastCompletedDate: settings.lastCompletedDate,
       theme: settings.theme,
+      hasGeminiKey: Boolean(settings.geminiApiKey),
     },
   };
 }
