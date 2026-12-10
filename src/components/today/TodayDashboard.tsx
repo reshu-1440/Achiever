@@ -154,6 +154,22 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
     }
   }
 
+  async function handleDismissCarryOver(taskId: number) {
+    setData((prev) => ({
+      ...prev,
+      plan: {
+        ...prev.plan,
+        tasks: prev.plan.tasks.filter((t) => t.id !== taskId),
+      },
+    }));
+    try {
+      const res = await fetch(`/api/today?taskId=${taskId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to dismiss");
+    } catch {
+      void refreshPlan();
+    }
+  }
+
   async function handleCompleteDay(rating: number, note: string) {
     const res = await fetch("/api/today", {
       method: "POST",
@@ -346,6 +362,7 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                   index={idx}
                   tasks={group.tasks}
                   onToggleTask={handleToggleTask}
+                  onDismissCarryOver={handleDismissCarryOver}
                   onUpdateDsa={handleUpdateDsa}
                 />
               </div>
@@ -369,6 +386,7 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                   index={idx}
                   tasks={group.tasks}
                   onToggleTask={handleToggleTask}
+                  onDismissCarryOver={handleDismissCarryOver}
                   onUpdateDsa={handleUpdateDsa}
                 />
               </div>

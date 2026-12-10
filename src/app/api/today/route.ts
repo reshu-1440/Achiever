@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   completeDayWithReflection,
+  dismissCarryOverTask,
   getOrCreateDailyPlan,
   updateDailyTask,
 } from "@/lib/planner/service";
@@ -68,6 +69,20 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error("POST /api/today failed:", err);
     const message = err instanceof Error ? err.message : "Failed to complete day";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const taskId = Number(request.nextUrl.searchParams.get("taskId"));
+    if (!Number.isInteger(taskId) || taskId <= 0) {
+      return NextResponse.json({ error: "Valid taskId query param required" }, { status: 400 });
+    }
+    const result = await dismissCarryOverTask(taskId);
+    return NextResponse.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to dismiss catch-up task";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

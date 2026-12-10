@@ -123,7 +123,16 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
       take: 3,
     });
 
-    // Gentle missed-day carry-over: check the most recent uncompleted day before today
+    // Gentle missed-day carry-over:
+    // 1) Check the most recent uncompleted DailyPlan before today
+    // 2) If yesterday (>= startDate) had no plan generated at all (user skipped opening the app),
+    //    surface up to 2 key tasks from yesterday's roadmap as a gentle catch-up.
+    const yesterday = addDays(date, -1);
+    const yesterdayPlan = await prisma.dailyPlan.findUnique({
+      where: { date: yesterday },
+      select: { id: true, isCompleted: true },
+    });
+
     const lastMissedPlan = await prisma.dailyPlan.findFirst({
       where: {
         date: { lt: date },
@@ -143,7 +152,7 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
       },
     });
 
-    const carryOverTasks =
+    let carryOverTasks =
       lastMissedPlan?.tasks.map((t) => ({
         block: t.block as "DSA" | "AI_ML" | "PROJECTS_CAREER" | "ENGLISH" | "REVISION",
         title: t.title,
@@ -153,6 +162,51 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
         carriedFromDate: lastMissedPlan.date,
         metadataJson: t.metadataJson,
       })) ?? [];
+
+    if (carryOverTasks.length === 0 && !yesterdayPlan && yesterday >= settings.startDate) {
+      const yDayNum = computePlanDayNumber(settings.startDate, yesterday);
+      const yRoadmap = await prisma.roadmapDay.findUnique({
+        where: { dayNumber: yDayNum },
+      });
+      if (yRoadmap) {
+        const yDsa = safeJsonParse<Array<{ leetcodeNum: number; title: string; link: string; topic: string; difficulty: string }>>(
+          yRoadmap.dsaTasksJson,
+          []
+        );
+        const yAiml = safeJsonParse<Array<{ kind: string; title: string; description: string }>>(
+          yRoadmap.aimlTasksJson,
+          []
+        );
+        if (yDsa[0]) {
+          carryOverTasks.push({
+            block: "DSA",
+            title: `#${yDsa[0].leetcodeNum} ${yDsa[0].title}`,
+            description: `${yDsa[0].topic} · ${yDsa[0].difficulty}`,
+            link: yDsa[0].link,
+            timeBudgetMin: 45,
+            carriedFromDate: yesterday,
+            metadataJson: JSON.stringify({
+              leetcodeNum: yDsa[0].leetcodeNum,
+              rawTitle: yDsa[0].title,
+              topic: yDsa[0].topic,
+              difficulty: yDsa[0].difficulty,
+            }),
+          });
+        }
+        if (yAiml[0]) {
+          carryOverTasks.push({
+            block: "AI_ML",
+            title: `${yAiml[0].kind === "LEARN" ? "Learn" : "Code"}: ${yAiml[0].title}`,
+            description: yAiml[0].description,
+            link: null,
+            timeBudgetMin: 30,
+            carriedFromDate: yesterday,
+            metadataJson: JSON.stringify({ kind: yAiml[0].kind }),
+          });
+        }
+        carryOverTasks = carryOverTasks.slice(0, 2);
+      }
+    }
 
     // Bonus problem from week template if loadAdjustment === +1
     const bonusProblem =
@@ -394,4 +448,20 @@ export async function completeDayWithReflection(params: {
     },
     nextLoadAdjustment,
   };
+}
+
+/**
+ * Dismisses a gentle catch-up task without guilt.
+ * Only carried-over tasks can be dismissed via this helper.
+ */
+export async function dismissCarryOverTask(taskId: number) {
+  const existing = await prisma.dailyTask.findUnique({ where: { id: taskId } });
+  if (!existing) {
+    throw new Error("Task not found");
+  }
+  if (!existing.isCarriedOver) {
+    throw new Error("Only catch-up tasks can be dismissed");
+  }
+  await prisma.dailyTask.delete({ where: { id: taskId } });
+  return { dismissedId: taskId };
 }

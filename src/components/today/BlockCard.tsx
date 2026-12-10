@@ -76,6 +76,7 @@ interface BlockCardProps {
   index: number;
   tasks: TodayTaskDTO[];
   onToggleTask: (taskId: number, nextCompleted: boolean) => void;
+  onDismissCarryOver?: (taskId: number) => void;
   onUpdateDsa: (
     taskId: number,
     payload: {
@@ -90,6 +91,7 @@ export function BlockCard({
   index,
   tasks,
   onToggleTask,
+  onDismissCarryOver,
   onUpdateDsa,
 }: BlockCardProps) {
   const meta = BLOCK_META[block];
@@ -145,6 +147,7 @@ export function BlockCard({
             key={task.id}
             task={task}
             onToggleTask={onToggleTask}
+            onDismissCarryOver={onDismissCarryOver}
             onUpdateDsa={onUpdateDsa}
           />
         ))}
@@ -169,10 +172,12 @@ function renderTaskTitle(title: string) {
 function TaskRow({
   task,
   onToggleTask,
+  onDismissCarryOver,
   onUpdateDsa,
 }: {
   task: TodayTaskDTO;
   onToggleTask: (taskId: number, nextCompleted: boolean) => void;
+  onDismissCarryOver?: (taskId: number) => void;
   onUpdateDsa: (
     taskId: number,
     payload: {
@@ -267,8 +272,18 @@ function TaskRow({
             )}
 
             {task.isCarriedOver && (
-              <span className="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border border-border text-accent">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-0.5 rounded-[4px] border border-border text-accent">
                 Catch-up {task.carriedFromDate ? `(${task.carriedFromDate})` : ""}
+                {onDismissCarryOver && (
+                  <button
+                    type="button"
+                    onClick={() => onDismissCarryOver(task.id)}
+                    className="text-text-3 hover:text-text underline underline-offset-2"
+                    title="Dismiss catch-up task without guilt"
+                  >
+                    skip
+                  </button>
+                )}
               </span>
             )}
 
