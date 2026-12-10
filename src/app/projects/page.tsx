@@ -1,11 +1,12 @@
-import { PhasePlaceholder } from "@/components/layout/PhasePlaceholder";
+import { prisma } from "@/lib/prisma";
+import { ProjectsTrackerClient } from "@/components/projects/ProjectsTrackerClient";
 
-export default function ProjectsPage() {
-  return (
-    <PhasePlaceholder
-      title="Projects Tracker"
-      phase={3}
-      description="Your 3 suggested projects (End-to-End ML, Full-Stack React/Node, and LLM/RAG) are seeded and ready. Editable project cards and resume bullet builders arrive in Phase 3."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+export default async function ProjectsPage() {
+  const projects = await prisma.project.findMany({
+    orderBy: [{ status: "asc" }, { id: "asc" }],
+  });
+
+  return <ProjectsTrackerClient initialProjects={projects} />;
 }
