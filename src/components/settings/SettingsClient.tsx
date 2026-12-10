@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
@@ -14,6 +14,19 @@ import {
   Upload,
 } from "lucide-react";
 import { ExamRange } from "@/lib/planner/generator";
+
+const subscribeNoop = () => () => {};
+
+function getNotificationSnapshot(): string {
+  if (typeof window !== "undefined" && "Notification" in window) {
+    return Notification.permission;
+  }
+  return "unsupported";
+}
+
+function getNotificationServerSnapshot(): string {
+  return "checking";
+}
 
 export interface SettingsDTO {
   id: number;
@@ -81,11 +94,13 @@ export function SettingsClient({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
-  const [notifPerm, setNotifPerm] = useState<string>(() =>
-    typeof window !== "undefined" && "Notification" in window
-      ? Notification.permission
-      : "unsupported"
+  const [notifPermOverride, setNotifPermOverride] = useState<string | null>(null);
+  const browserNotifPerm = useSyncExternalStore(
+    subscribeNoop,
+    getNotificationSnapshot,
+    getNotificationServerSnapshot
   );
+  const notifPerm = notifPermOverride ?? browserNotifPerm;
 
   async function savePatch(payload: Record<string, unknown>, successText: string) {
     setErrorMsg(null);
@@ -164,11 +179,11 @@ export function SettingsClient({
 
   async function requestNotificationPermission() {
     if (typeof window === "undefined" || !("Notification" in window)) {
-      setNotifPerm("unsupported");
+      setNotifPermOverride("unsupported");
       return;
     }
     const res = await Notification.requestPermission();
-    setNotifPerm(res);
+    setNotifPermOverride(res);
   }
 
   function testNotification() {
@@ -494,7 +509,7 @@ export function SettingsClient({
             Save Reminder
           </button>
 
-          {notifPerm !== "granted" && notifPerm !== "unsupported" && (
+          {notifPerm !== "granted" && notifPerm !== "unsupported" && notifPerm !== "checking" && (
             <button
               type="button"
               onClick={requestNotificationPermission}

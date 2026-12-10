@@ -67,6 +67,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${newsreader.variable} ${geistSans.variable} ${geistMono.variable} antialiased ${isDark ? "dark" : ""}`}
     >
       <body className="min-h-screen bg-bg text-text font-sans">
