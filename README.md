@@ -42,6 +42,9 @@ A local-first personal execution system built for a 3rd-year B.Tech CSE (AI & ML
 ### Opening on Your Phone (Same Wi-Fi)
 `npm run dev` binds to `0.0.0.0:3000`. Find your PC's local IPv4 address (run `ipconfig` on Windows) and open `http://<YOUR-PC-IP>:3000` on your phone browser.
 
+### Free Cloud Deployment (GitHub + Vercel + Neon Postgres)
+See [VERCEL_DEPLOY.md](VERCEL_DEPLOY.md) for step-by-step instructions to deploy to Vercel + Neon Postgres with an optional `APP_PASSCODE` lock screen.
+
 ## Tests & Quality Checks
 - Run unit tests:
   ```bash
