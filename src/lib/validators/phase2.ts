@@ -13,6 +13,7 @@ export const createDsaSchema = z.object({
   status: dsaStatusEnum.default("SOLVED"),
   timeTakenMin: z.number().int().min(1).max(600).nullable().optional(),
   patternNote: z.string().trim().max(500).nullable().optional(),
+  codeSnippet: z.string().max(4000).nullable().optional(),
   solvedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
 
@@ -22,6 +23,7 @@ export const updateDsaSchema = z.object({
   attempts: z.number().int().min(1).max(100).optional(),
   timeTakenMin: z.number().int().min(1).max(600).nullable().optional(),
   patternNote: z.string().trim().max(500).nullable().optional(),
+  codeSnippet: z.string().max(4000).nullable().optional(),
   revisitNow: z.boolean().optional(), // true when recording a spaced-repetition review
 });
 

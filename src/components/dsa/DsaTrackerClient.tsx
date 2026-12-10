@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import {
   CheckCircle2,
+  Code2,
   ExternalLink,
   Plus,
   RotateCw,
@@ -24,11 +25,27 @@ export interface DsaProblemDTO {
   attempts: number;
   timeTakenMin: number | null;
   patternNote: string | null;
+  codeSnippet: string | null;
   solvedDate: string | null;
   revisitOn: string | null;
   revisitStage: number;
   isPreloaded: boolean;
 }
+
+const CPP_TEMPLATES = [
+  {
+    name: "Sliding Window (Variable)",
+    code: `int l = 0, ans = 0;\nfor (int r = 0; r < n; ++r) {\n  // add nums[r]\n  while (/* window invalid */) {\n    // remove nums[l++]\n  }\n  ans = max(ans, r - l + 1);\n}`,
+  },
+  {
+    name: "Binary Search (Lower Bound)",
+    code: `int l = 0, r = n - 1, ans = n;\nwhile (l <= r) {\n  int mid = l + (r - l) / 2;\n  if (ok(mid)) { ans = mid; r = mid - 1; }\n  else l = mid + 1;\n}`,
+  },
+  {
+    name: "BFS on Grid",
+    code: `queue<pair<int,int>> q;\nint dirs[4][2] = {{1,0},{-1,0},{0,1},{0,-1}};\nwhile (!q.empty()) {\n  auto [r, c] = q.front(); q.pop();\n  for (auto& d : dirs) { /* bounds + vis */ }\n}`,
+  },
+] as const;
 
 const STAGE_LABEL: Record<number, string> = {
   0: "New",
@@ -72,6 +89,7 @@ export function DsaTrackerClient({
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [dueOnly, setDueOnly] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [leetcodeNum, setLeetcodeNum] = useState("");
@@ -121,6 +139,7 @@ export function DsaTrackerClient({
       attempts?: number;
       timeTakenMin?: number | null;
       patternNote?: string | null;
+      codeSnippet?: string | null;
       revisitNow?: boolean;
     }
   ) {
@@ -200,15 +219,43 @@ export function DsaTrackerClient({
             Track every problem, pattern note, and 1 / 3 / 7 / 21-day spaced repetition schedule.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-accent text-white dark:text-[#141413] px-4 py-2 text-[14px] font-medium hover:opacity-90 transition-opacity"
-        >
-          <Plus className="h-4 w-4" strokeWidth={1.75} />
-          Log Problem
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowTemplates((s) => !s)}
+            className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 py-2 text-xs sm:text-sm font-medium text-text hover:bg-surface-2"
+          >
+            <Code2 className="h-4 w-4 text-accent" />
+            {showTemplates ? "Hide C++ Templates" : "C++ Templates"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-accent text-white dark:text-[#141413] px-4 py-2 text-[14px] font-medium hover:opacity-90 transition-opacity"
+          >
+            <Plus className="h-4 w-4" strokeWidth={1.75} />
+            Log Problem
+          </button>
+        </div>
       </div>
+
+      {showTemplates && (
+        <section className="rounded-[8px] border border-border bg-surface p-4 space-y-3">
+          <div className="text-xs font-mono uppercase tracking-wider text-accent">
+            Reusable C++ Pattern Templates
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            {CPP_TEMPLATES.map((tpl) => (
+              <div key={tpl.name} className="rounded-[6px] border border-border bg-surface-2 p-3 space-y-1.5">
+                <div className="text-xs font-semibold text-text">{tpl.name}</div>
+                <pre className="text-[11px] font-mono text-text-2 whitespace-pre-wrap leading-relaxed">
+                  {tpl.code}
+                </pre>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -580,11 +627,14 @@ function DsaTableRow({
       attempts?: number;
       timeTakenMin?: number | null;
       patternNote?: string | null;
+      codeSnippet?: string | null;
     }
   ) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
 }) {
   const [note, setNote] = useState(prob.patternNote ?? "");
+  const [snippet, setSnippet] = useState(prob.codeSnippet ?? "");
+  const [snippetOpen, setSnippetOpen] = useState(false);
   const [minutes, setMinutes] = useState(prob.timeTakenMin ? String(prob.timeTakenMin) : "");
 
   const isDue = prob.revisitOn !== null && prob.revisitOn <= today;
@@ -663,7 +713,7 @@ function DsaTableRow({
           />
         </div>
       </td>
-      <td className="py-3 px-3">
+      <td className="py-3 px-3 space-y-1.5">
         <input
           type="text"
           value={note}
@@ -676,6 +726,27 @@ function DsaTableRow({
           placeholder="Add pattern note..."
           className="w-full rounded-[6px] border border-transparent hover:border-border focus:border-accent bg-transparent focus:bg-surface-2 px-2 py-1 text-xs text-text"
         />
+        <button
+          type="button"
+          onClick={() => setSnippetOpen((o) => !o)}
+          className="font-mono text-[10px] text-accent hover:underline px-2"
+        >
+          {snippetOpen ? "Hide C++ snippet" : prob.codeSnippet ? "View/Edit C++ snippet" : "+ C++ snippet"}
+        </button>
+        {snippetOpen && (
+          <textarea
+            rows={4}
+            value={snippet}
+            onChange={(e) => setSnippet(e.target.value)}
+            onBlur={() => {
+              if (snippet !== (prob.codeSnippet ?? "")) {
+                void onUpdate(prob.id, { codeSnippet: snippet || null });
+              }
+            }}
+            placeholder="// Paste key C++ loop or trick for 15-min revision..."
+            className="w-full rounded-[6px] border border-border bg-surface-2 px-2.5 py-1.5 text-[11px] font-mono text-text resize-y"
+          />
+        )}
       </td>
       <td className="py-3 px-3 whitespace-nowrap font-mono">
         {prob.revisitOn ? (

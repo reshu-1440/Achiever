@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
         attempts: 1,
         timeTakenMin: data.timeTakenMin ?? null,
         patternNote: data.patternNote ?? null,
+        codeSnippet: data.codeSnippet ?? null,
         solvedDate,
         revisitOn: schedule.revisitOn,
         revisitStage: schedule.revisitStage,
@@ -105,6 +106,10 @@ export async function PATCH(request: NextRequest) {
           parsed.data.patternNote !== undefined
             ? parsed.data.patternNote
             : existing.patternNote,
+        codeSnippet:
+          parsed.data.codeSnippet !== undefined
+            ? parsed.data.codeSnippet
+            : existing.codeSnippet,
         solvedDate: nextStatus !== "TODO" ? existing.solvedDate ?? today : existing.solvedDate,
         revisitOn: schedule.revisitOn,
         revisitStage: schedule.revisitStage,
