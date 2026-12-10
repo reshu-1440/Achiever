@@ -1,11 +1,12 @@
-import { PhasePlaceholder } from "@/components/layout/PhasePlaceholder";
+import { prisma } from "@/lib/prisma";
+import { AiMlTrackerClient } from "@/components/aiml/AiMlTrackerClient";
 
-export default function AiMlPage() {
-  return (
-    <PhasePlaceholder
-      title="AI / ML Syllabus Tracker"
-      phase={2}
-      description="Your Month 1–6 AI/ML syllabus is seeded in the database. Interactive status checklists, resource links, notes, and mini-project links arrive in Phase 2."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+export default async function AiMlPage() {
+  const topics = await prisma.aiMlTopic.findMany({
+    orderBy: [{ month: "asc" }, { sortOrder: "asc" }, { id: "asc" }],
+  });
+
+  return <AiMlTrackerClient initialTopics={topics} />;
 }
