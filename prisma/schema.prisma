@@ -17,6 +17,7 @@ model AppSettings {
   planDays          Int     @default(180)
   theme             String  @default("dark") // "dark" | "light"
   lightMode         Boolean @default(false) // Manual exam/light-day toggle
+  fullWeekendMode   Boolean @default(true) // Expand Sat/Sun for full-day free weekends
   examRangesJson    String  @default("[]") // JSON array of { id, label, startDate, endDate }
   reminderTime      String  @default("18:00")
   reminderEnabled   Boolean @default(false)

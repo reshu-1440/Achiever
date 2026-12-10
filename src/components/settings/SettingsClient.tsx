@@ -21,6 +21,7 @@ export interface SettingsDTO {
   planDays: number;
   theme: string;
   lightMode: boolean;
+  fullWeekendMode: boolean;
   examRangesJson: string;
   reminderTime: string;
   reminderEnabled: boolean;
@@ -53,6 +54,9 @@ export function SettingsClient({
     initialSettings.theme === "light" ? "light" : "dark"
   );
   const [lightMode, setLightMode] = useState(initialSettings.lightMode);
+  const [fullWeekendMode, setFullWeekendMode] = useState(
+    initialSettings.fullWeekendMode
+  );
   const [examRanges, setExamRanges] = useState<ExamRange[]>(
     parseExamRanges(initialSettings.examRangesJson)
   );
@@ -309,24 +313,45 @@ export function SettingsClient({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              const next = !lightMode;
-              setLightMode(next);
-              void savePatch(
-                { lightMode: next },
-                `Manual Exam / Light Mode turned ${next ? "ON" : "OFF"}.`
-              );
-            }}
-            className={`px-3.5 py-1.5 rounded-[6px] border text-xs font-semibold transition-colors ${
-              lightMode
-                ? "border-streak bg-[var(--medium-soft)] text-streak"
-                : "border-border bg-surface-2 text-text-2 hover:text-text"
-            }`}
-          >
-            Manual Light Mode: {lightMode ? "ON" : "OFF"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !fullWeekendMode;
+                setFullWeekendMode(next);
+                void savePatch(
+                  { fullWeekendMode: next },
+                  `Full-Day Weekend Mode turned ${next ? "ON (~6.5h Sat / ~4.5h Sun)" : "OFF (Compact Weekend)"}.`
+                );
+              }}
+              className={`px-3.5 py-1.5 rounded-[6px] border text-xs font-semibold transition-colors ${
+                fullWeekendMode
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-border bg-surface-2 text-text-2 hover:text-text"
+              }`}
+            >
+              Full-Day Weekends: {fullWeekendMode ? "ON" : "OFF"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !lightMode;
+                setLightMode(next);
+                void savePatch(
+                  { lightMode: next },
+                  `Manual Exam / Light Mode turned ${next ? "ON" : "OFF"}.`
+                );
+              }}
+              className={`px-3.5 py-1.5 rounded-[6px] border text-xs font-semibold transition-colors ${
+                lightMode
+                  ? "border-streak bg-[var(--medium-soft)] text-streak"
+                  : "border-border bg-surface-2 text-text-2 hover:text-text"
+              }`}
+            >
+              Manual Light Mode: {lightMode ? "ON" : "OFF"}
+            </button>
+          </div>
         </div>
 
         <form

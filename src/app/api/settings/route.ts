@@ -35,6 +35,8 @@ export async function PATCH(request: NextRequest) {
         planDays: d.planDays ?? current.planDays,
         theme: d.theme ?? current.theme,
         lightMode: d.lightMode !== undefined ? d.lightMode : current.lightMode,
+        fullWeekendMode:
+          d.fullWeekendMode !== undefined ? d.fullWeekendMode : current.fullWeekendMode,
         examRangesJson:
           d.examRanges !== undefined
             ? JSON.stringify(d.examRanges)
@@ -53,6 +55,7 @@ export async function PATCH(request: NextRequest) {
     // Regenerate today's plan if scheduling settings changed and no tasks are completed yet
     const scheduleChanged =
       (d.lightMode !== undefined && d.lightMode !== current.lightMode) ||
+      (d.fullWeekendMode !== undefined && d.fullWeekendMode !== current.fullWeekendMode) ||
       d.examRanges !== undefined ||
       (d.startDate !== undefined && d.startDate !== current.startDate);
 
