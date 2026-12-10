@@ -1,11 +1,10 @@
-import { PhasePlaceholder } from "@/components/layout/PhasePlaceholder";
+import { getTodayLocalDate } from "@/lib/date";
+import { getOrCreateSettings } from "@/lib/planner/service";
+import { SettingsClient } from "@/components/settings/SettingsClient";
 
-export default function SettingsPage() {
-  return (
-    <PhasePlaceholder
-      title="Settings, Exam Ranges & JSON Backup"
-      phase={4}
-      description="Exam/Light mode toggle is already live in the sidebar/top bar! Configurable start date, exam date ranges, reminders, JSON export/import, and optional Gemini API key arrive in Phases 4–5."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage() {
+  const settings = await getOrCreateSettings();
+  return <SettingsClient initialSettings={settings} today={getTodayLocalDate()} />;
 }

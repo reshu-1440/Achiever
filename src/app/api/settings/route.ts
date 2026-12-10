@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getTodayLocalDate } from "@/lib/date";
 import { getOrCreateDailyPlan, getOrCreateSettings } from "@/lib/planner/service";
-import { quickThemeSchema } from "@/lib/validators/today";
+import { updateSettingsSchema } from "@/lib/validators/phase4";
 
 export async function GET() {
   try {
@@ -17,7 +17,7 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
-    const parsed = quickThemeSchema.safeParse(body);
+    const parsed = updateSettingsSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid settings update" },
@@ -26,21 +26,37 @@ export async function PATCH(request: NextRequest) {
     }
 
     const current = await getOrCreateSettings();
+    const d = parsed.data;
+
     const updated = await prisma.appSettings.update({
       where: { id: 1 },
       data: {
-        theme: parsed.data.theme ?? current.theme,
-        lightMode:
-          parsed.data.lightMode !== undefined ? parsed.data.lightMode : current.lightMode,
+        startDate: d.startDate ?? current.startDate,
+        planDays: d.planDays ?? current.planDays,
+        theme: d.theme ?? current.theme,
+        lightMode: d.lightMode !== undefined ? d.lightMode : current.lightMode,
+        examRangesJson:
+          d.examRanges !== undefined
+            ? JSON.stringify(d.examRanges)
+            : current.examRangesJson,
+        reminderTime: d.reminderTime ?? current.reminderTime,
+        reminderEnabled:
+          d.reminderEnabled !== undefined ? d.reminderEnabled : current.reminderEnabled,
+        weeklyAppTarget: d.weeklyAppTarget ?? current.weeklyAppTarget,
+        geminiApiKey:
+          d.geminiApiKey !== undefined
+            ? d.geminiApiKey || null
+            : current.geminiApiKey,
       },
     });
 
-    // If exam/light mode changed today and today's plan has no completed tasks yet,
-    // regenerate today's plan immediately so the user sees the 2-hour exam plan right away.
-    if (
-      parsed.data.lightMode !== undefined &&
-      parsed.data.lightMode !== current.lightMode
-    ) {
+    // Regenerate today's plan if scheduling settings changed and no tasks are completed yet
+    const scheduleChanged =
+      (d.lightMode !== undefined && d.lightMode !== current.lightMode) ||
+      d.examRanges !== undefined ||
+      (d.startDate !== undefined && d.startDate !== current.startDate);
+
+    if (scheduleChanged) {
       const today = getTodayLocalDate();
       const existingToday = await prisma.dailyPlan.findUnique({
         where: { date: today },
