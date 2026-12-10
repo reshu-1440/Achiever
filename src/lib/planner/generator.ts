@@ -195,8 +195,8 @@ export function buildPlanBlueprint(params: {
   let sortOrder = 1;
 
   const sourceDsa = resolveDsaTasks(dayNumber, dayOfWeek, roadmapDay, weekTemplate, weakTopics);
-  const sourceAiml = resolveAimlTasks(dayType, roadmapDay, weekTemplate);
-  const sourceCareer = resolveCareerTask(dayType, roadmapDay, weekTemplate);
+  const sourceAiml = resolveAimlTasks(dayType, dayOfWeek, roadmapDay, weekTemplate);
+  const sourceCareer = resolveCareerTask(dayType, dayOfWeek, roadmapDay, weekTemplate);
   const englishTopic =
     roadmapDay?.englishTopic ??
     weekTemplate?.englishFocus ??
@@ -671,8 +671,65 @@ function resolveDsaTasks(
   return first === second ? [first] : [first, second];
 }
 
+const WEEKDAY_AIML_PROGRESSION = [
+  {
+    learnPrefix: "Core Theory & Intuition",
+    learnDesc: "Understand the core concept, why it works, and key assumptions",
+    codePrefix: "Minimal Starter Implementation",
+    codeDesc: "Write a clean baseline script from scratch to verify shapes and outputs",
+  },
+  {
+    learnPrefix: "Parameters, Tuning & Math",
+    learnDesc: "Explore hyperparameters, loss behavior, and practical tradeoffs",
+    codePrefix: "Train & Evaluate on Sample Data",
+    codeDesc: "Run experiments on real/sample data and log key evaluation metrics",
+  },
+  {
+    learnPrefix: "Failure Modes & Edge Cases",
+    learnDesc: "Spot overfitting, data leakage, scaling pitfalls, or runtime bottlenecks",
+    codePrefix: "Refactor & Error Analysis",
+    codeDesc: "Inspect worst predictions/errors and modularize helper functions",
+  },
+  {
+    learnPrefix: "Interview Questions & Tradeoffs",
+    learnDesc: "Prepare crisp answers comparing alternatives and complexity tradeoffs",
+    codePrefix: "Compare Baselines & Ablations",
+    codeDesc: "Benchmark 2 approaches side-by-side and record results",
+  },
+  {
+    learnPrefix: "Weekly Synthesis & Takeaways",
+    learnDesc: "Consolidate formulas, takeaways, and connections to your projects",
+    codePrefix: "Clean Notebook & Push to GitHub",
+    codeDesc: "Add markdown commentary, clean requirements, and commit to GitHub",
+  },
+] as const;
+
+const WEEKDAY_CAREER_PROGRESSION = [
+  {
+    titlePrefix: "Plan Milestone & Scope",
+    descPrefix: "Break this week's target into concrete deliverables and check",
+  },
+  {
+    titlePrefix: "Build Core Feature / API",
+    descPrefix: "Implement the core backend/model logic for",
+  },
+  {
+    titlePrefix: "Integrate UI & Validation",
+    descPrefix: "Connect frontend/user flow and handle edge cases for",
+  },
+  {
+    titlePrefix: "Polish, Test & Outreach",
+    descPrefix: "Test end-to-end, refine resume bullets, or send outreach for",
+  },
+  {
+    titlePrefix: "Document README & Weekly Push",
+    descPrefix: "Commit clean progress, update checklist/applications, and wrap up",
+  },
+] as const;
+
 function resolveAimlTasks(
   dayType: DayType,
+  dayOfWeek: number,
   roadmapDay: RoadmapDayData | null,
   weekTemplate: RoadmapWeekTemplateData | null
 ): Array<{ kind: "LEARN" | "CODE"; title: string; description: string; link?: string }> {
@@ -689,18 +746,25 @@ function resolveAimlTasks(
       },
     ];
   }
+  const idx = dayOfWeek >= 1 && dayOfWeek <= 5 ? dayOfWeek - 1 : 0;
+  const step = WEEKDAY_AIML_PROGRESSION[idx];
   return [
-    { kind: "LEARN", title: focus, description: `Study theory and intuition around: ${focus}.` },
+    {
+      kind: "LEARN",
+      title: `${step.learnPrefix} — ${focus}`,
+      description: `${step.learnDesc} (${focus}).`,
+    },
     {
       kind: "CODE",
-      title: `Hands-on Lab: ${focus}`,
-      description: `Write and run Python code applying: ${focus}.`,
+      title: `${step.codePrefix} — ${focus}`,
+      description: `${step.codeDesc} (${focus}).`,
     },
   ];
 }
 
 function resolveCareerTask(
   dayType: DayType,
+  dayOfWeek: number,
   roadmapDay: RoadmapDayData | null,
   weekTemplate: RoadmapWeekTemplateData | null
 ): { title: string; description: string; link?: string } {
@@ -722,8 +786,10 @@ function resolveCareerTask(
       link: "/dashboard#weekly-review",
     };
   }
+  const idx = dayOfWeek >= 1 && dayOfWeek <= 5 ? dayOfWeek - 1 : 0;
+  const step = WEEKDAY_CAREER_PROGRESSION[idx];
   return {
-    title: focus,
-    description: `Spend 45 focused minutes advancing: ${focus}.`,
+    title: `${step.titlePrefix}: ${focus}`,
+    description: `${step.descPrefix}: ${focus}.`,
   };
 }
