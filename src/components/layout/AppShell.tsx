@@ -19,10 +19,14 @@ import {
   X,
 } from "lucide-react";
 
+import { ReminderWatcher } from "@/components/layout/ReminderWatcher";
+
 interface AppShellProps {
   children: React.ReactNode;
   initialTheme: "dark" | "light";
   initialLightMode: boolean;
+  initialReminderEnabled: boolean;
+  initialReminderTime: string;
 }
 
 const NAV_ITEMS = [
@@ -33,13 +37,15 @@ const NAV_ITEMS = [
   { href: "/projects", label: "Projects", icon: FolderGit2, phase: 1 },
   { href: "/internships", label: "Internships", icon: Briefcase, phase: 1 },
   { href: "/dashboard", label: "Progress", icon: LayoutDashboard, phase: 1 },
-  { href: "/settings", label: "Settings", icon: Settings, phase: 4 },
+  { href: "/settings", label: "Settings", icon: Settings, phase: 1 },
 ];
 
 export function AppShell({
   children,
   initialTheme,
   initialLightMode,
+  initialReminderEnabled,
+  initialReminderTime,
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -308,6 +314,10 @@ export function AppShell({
       {/* Main Content: fills full available width with balanced editorial padding */}
       <main className="flex-1 min-w-0 sm:pl-16 lg:pl-[248px]">
         <div className="w-full p-5 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
+          <ReminderWatcher
+            initialEnabled={initialReminderEnabled}
+            initialTime={initialReminderTime}
+          />
           {children}
         </div>
       </main>

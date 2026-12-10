@@ -54,7 +54,12 @@ export default async function RootLayout({
       className={`${newsreader.variable} ${geistSans.variable} ${geistMono.variable} antialiased ${isDark ? "dark" : ""}`}
     >
       <body className="min-h-screen bg-bg text-text font-sans">
-        <AppShell initialTheme={isDark ? "dark" : "light"} initialLightMode={settings.lightMode}>
+        <AppShell
+          initialTheme={isDark ? "dark" : "light"}
+          initialLightMode={settings.lightMode}
+          initialReminderEnabled={settings.reminderEnabled}
+          initialReminderTime={settings.reminderTime}
+        >
           {children}
         </AppShell>
       </body>
