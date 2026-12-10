@@ -1,11 +1,33 @@
-import { PhasePlaceholder } from "@/components/layout/PhasePlaceholder";
+import { prisma } from "@/lib/prisma";
+import { getTodayLocalDate } from "@/lib/date";
+import { EnglishTrackerClient } from "@/components/english/EnglishTrackerClient";
 
-export default function EnglishPage() {
+export const dynamic = "force-dynamic";
+
+export default async function EnglishPage() {
+  const [vocab, mistakes, prompts, profile] = await Promise.all([
+    prisma.englishVocab.findMany({ orderBy: [{ date: "desc" }, { id: "desc" }] }),
+    prisma.englishMistake.findMany({ orderBy: [{ resolved: "asc" }, { date: "desc" }, { id: "desc" }] }),
+    prisma.speakingPrompt.findMany({ orderBy: [{ category: "asc" }, { id: "asc" }] }),
+    prisma.englishProfile.upsert({
+      where: { id: 1 },
+      update: {},
+      create: {
+        id: 1,
+        selfIntroScript:
+          "Hi, I am a 3rd-year B.Tech CSE student specializing in AI & Machine Learning.",
+        weeklyConfidenceJson: "[]",
+      },
+    }),
+  ]);
+
   return (
-    <PhasePlaceholder
-      title="English & Communication Tracker"
-      phase={2}
-      description="Daily vocabulary log, repeated mistakes bank, speaking topic prompts, self-introduction script editor, and weekly confidence rating arrive in Phase 2."
+    <EnglishTrackerClient
+      initialVocab={vocab}
+      initialMistakes={mistakes}
+      initialPrompts={prompts}
+      initialProfile={profile}
+      today={getTodayLocalDate()}
     />
   );
 }
