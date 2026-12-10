@@ -34,3 +34,10 @@ If you already logged tasks locally on `http://localhost:3000`:
 2. Open your live `https://<your-app>.vercel.app`, enter your `APP_PASSCODE`, go to `/settings`, and click **Import Backup JSON**.
 
 *(On Vercel's HTTPS URL, mobile home-screen install, mic self-playback, clipboard copy, and browser notifications all work directly on your phone over 4G/5G!)*
+
+## Automated CI / CD Pipeline (`.github/workflows/ci-cd.yml`)
+- **CI (runs automatically on every push/PR to `main`):** Installs dependencies, validates both `schema.prisma` and `schema.postgres.prisma`, runs `prisma db push` + `npm run db:seed` against an isolated CI SQLite DB, and verifies `npm test`, `npm run lint`, and `npm run build`.
+- **CD (Vercel deployment):**
+  - **Default:** Vercel's GitHub integration auto-deploys `main` on every push.
+  - **Optional gated CD via GitHub Actions:** If you prefer deploying only after CI passes, disable Git auto-deploy in Vercel Project Settings, add GitHub Repo Secrets (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`), and set GitHub Repo Variable `ENABLE_VERCEL_CLI_DEPLOY=true`.
+

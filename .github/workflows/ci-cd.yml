@@ -1,0 +1,73 @@
+name: CI / CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Test, Lint & Build
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: "file:./ci.db"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies (runs prisma generate via postinstall)
+        run: npm ci
+
+      - name: Validate PostgreSQL Prisma schema
+        run: npx prisma validate --schema=prisma/schema.postgres.prisma
+
+      - name: Push SQLite schema & test seed script
+        run: |
+          npx prisma db push --skip-generate
+          npm run db:seed
+
+      - name: Run unit tests (Vitest)
+        run: npm test
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Next.js production build
+        run: npm run build
+
+  deploy_vercel:
+    name: Deploy to Vercel (Optional CLI CD)
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_VERCEL_CLI_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel environment & deploy production build
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
