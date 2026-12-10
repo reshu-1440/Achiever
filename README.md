@@ -55,7 +55,7 @@ A local-first personal execution system built for a 3rd-year B.Tech CSE (AI & ML
 
 ## Phased Roadmap
 - **Phase 1 (Complete):** Project setup, full SQLite/Prisma schema, seeded roadmap + 36 starting DSA problems, Today page with 5 time-boxed blocks, per-block Pomodoro timer, mandatory 2-min English speaking countdown, quick Exam/Light mode toggle, streak tracking, and Daily Reflection flow.
-- **Phase 2:** DSA Tracker + Spaced Repetition queue + charts, AI/ML Syllabus Tracker, English & Communication Tracker.
+- **Phase 2 (Complete):** DSA Tracker (full table, filters, 1/3/7/21-day spaced-repetition due queue, Topic/Difficulty/Weekly charts), AI/ML Syllabus Tracker (Months 1–6 checklist, resources, notes, mini-project links), and English & Communication Tracker (vocabulary log, repeated mistakes, speaking bank + 2-min timer, self-intro editor, weekly confidence trend).
 - **Phase 3:** Projects Tracker, Internship Kanban + Resume Checklist, Progress Dashboard, Sunday Weekly Review.
 - **Phase 4:** Exam date ranges, missed-day carry-over UI, JSON Export/Import backup, Reminders & Settings.
 - **Phase 5 (Optional):** Gemini API integration for AI plan regeneration and "Ask my coach".
