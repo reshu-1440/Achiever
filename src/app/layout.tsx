@@ -46,8 +46,23 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await getOrCreateSettings();
-  const isDark = settings.theme !== "light";
+  let theme = "dark";
+  let lightMode = false;
+  let reminderEnabled = false;
+  let reminderTime = "18:00";
+
+  try {
+    const settings = await getOrCreateSettings();
+    theme = settings.theme;
+    lightMode = settings.lightMode;
+    reminderEnabled = settings.reminderEnabled;
+    reminderTime = settings.reminderTime;
+  } catch {
+    // Fallback cleanly if DB is temporarily unavailable (e.g. /unlock before setup)
+  }
+
+  const isDark = theme !== "light";
+  const passcodeEnabled = Boolean(process.env.APP_PASSCODE?.trim());
 
   return (
     <html
@@ -57,9 +72,10 @@ export default async function RootLayout({
       <body className="min-h-screen bg-bg text-text font-sans">
         <AppShell
           initialTheme={isDark ? "dark" : "light"}
-          initialLightMode={settings.lightMode}
-          initialReminderEnabled={settings.reminderEnabled}
-          initialReminderTime={settings.reminderTime}
+          initialLightMode={lightMode}
+          initialReminderEnabled={reminderEnabled}
+          initialReminderTime={reminderTime}
+          passcodeEnabled={passcodeEnabled}
         >
           {children}
         </AppShell>

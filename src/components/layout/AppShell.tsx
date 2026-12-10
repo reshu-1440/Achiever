@@ -11,6 +11,7 @@ import {
   FolderGit2,
   GraduationCap,
   LayoutDashboard,
+  Lock,
   Menu,
   MessageSquare,
   Moon,
@@ -27,6 +28,7 @@ interface AppShellProps {
   initialLightMode: boolean;
   initialReminderEnabled: boolean;
   initialReminderTime: string;
+  passcodeEnabled: boolean;
 }
 
 const NAV_ITEMS = [
@@ -46,6 +48,7 @@ export function AppShell({
   initialLightMode,
   initialReminderEnabled,
   initialReminderTime,
+  passcodeEnabled,
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -53,6 +56,16 @@ export function AppShell({
   const [lightMode, setLightMode] = useState<boolean>(initialLightMode);
   const [toggling, setToggling] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  async function handleLockApp() {
+    await fetch("/api/auth/unlock", { method: "DELETE" });
+    router.push("/unlock");
+    router.refresh();
+  }
+
+  if (pathname === "/unlock") {
+    return <main className="min-h-screen bg-bg text-text">{children}</main>;
+  }
 
   async function toggleTheme() {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -183,6 +196,20 @@ export function AppShell({
               {theme}
             </span>
           </button>
+
+          {passcodeEnabled && (
+            <button
+              type="button"
+              onClick={handleLockApp}
+              className="w-full flex items-center justify-center lg:justify-between py-2 text-[13px] text-text-3 hover:text-hard transition-colors duration-120 ease-out"
+              title="Lock workspace"
+            >
+              <span className="flex items-center gap-2.5">
+                <Lock className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span className="hidden lg:inline">Lock App</span>
+              </span>
+            </button>
+          )}
         </div>
       </aside>
 
