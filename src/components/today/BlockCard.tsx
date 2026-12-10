@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowUpRight,
   Brain,
@@ -60,6 +61,7 @@ interface ParsedTaskMeta {
   kind?: "LEARN" | "CODE";
   isNonProblem?: boolean;
   isContest?: boolean;
+  isExtra?: boolean;
 }
 
 function parseMeta(raw: string | null): ParsedTaskMeta {
@@ -75,6 +77,7 @@ interface BlockCardProps {
   block: BlockKey;
   index: number;
   tasks: TodayTaskDTO[];
+  isReadOnly?: boolean;
   onToggleTask: (taskId: number, nextCompleted: boolean) => void;
   onDismissCarryOver?: (taskId: number) => void;
   onUpdateDsa: (
@@ -90,6 +93,7 @@ export function BlockCard({
   block,
   index,
   tasks,
+  isReadOnly = false,
   onToggleTask,
   onDismissCarryOver,
   onUpdateDsa,
@@ -146,6 +150,7 @@ export function BlockCard({
           <TaskRow
             key={task.id}
             task={task}
+            isReadOnly={isReadOnly}
             onToggleTask={onToggleTask}
             onDismissCarryOver={onDismissCarryOver}
             onUpdateDsa={onUpdateDsa}
@@ -171,11 +176,13 @@ function renderTaskTitle(title: string) {
 
 function TaskRow({
   task,
+  isReadOnly,
   onToggleTask,
   onDismissCarryOver,
   onUpdateDsa,
 }: {
   task: TodayTaskDTO;
+  isReadOnly: boolean;
   onToggleTask: (taskId: number, nextCompleted: boolean) => void;
   onDismissCarryOver?: (taskId: number) => void;
   onUpdateDsa: (
@@ -236,10 +243,11 @@ function TaskRow({
         <button
           type="button"
           role="checkbox"
+          disabled={isReadOnly}
           aria-checked={task.isCompleted}
           aria-label={`Mark "${task.title}" as ${task.isCompleted ? "incomplete" : "complete"}`}
-          onClick={() => onToggleTask(task.id, !task.isCompleted)}
-          className={`mt-0.5 h-[18px] w-[18px] shrink-0 rounded-[4px] border-[1.5px] flex items-center justify-center transition-colors duration-120 ease-out ${
+          onClick={() => !isReadOnly && onToggleTask(task.id, !task.isCompleted)}
+          className={`mt-0.5 h-[18px] w-[18px] shrink-0 rounded-[4px] border-[1.5px] flex items-center justify-center transition-colors duration-120 ease-out disabled:opacity-50 ${
             task.isCompleted
               ? "bg-accent border-accent text-white dark:text-[#141413]"
               : "border-border-strong bg-transparent hover:border-accent"
@@ -287,16 +295,30 @@ function TaskRow({
               </span>
             )}
 
-            {task.link && (
-              <a
-                href={task.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[13px] text-text-2 hover:text-accent hover:underline underline-offset-4 ml-auto transition-colors duration-120 ease-out"
-              >
-                Open <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </a>
+            {parsed.isExtra && (
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded-[4px] bg-accent-soft text-accent">
+                Extra
+              </span>
             )}
+
+            {task.link &&
+              (task.link.startsWith("/") ? (
+                <Link
+                  href={task.link}
+                  className="inline-flex items-center gap-1 text-[13px] text-accent hover:underline underline-offset-4 ml-auto transition-colors duration-120 ease-out"
+                >
+                  Open <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </Link>
+              ) : (
+                <a
+                  href={task.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[13px] text-text-2 hover:text-accent hover:underline underline-offset-4 ml-auto transition-colors duration-120 ease-out"
+                >
+                  Open <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </a>
+              ))}
           </div>
 
           {task.description && !isSpeakingTask && (
@@ -352,9 +374,10 @@ function TaskRow({
                       <button
                         key={opt.key}
                         type="button"
+                        disabled={isReadOnly}
                         aria-pressed={selected}
-                        onClick={() => onUpdateDsa(task.id, { dsaStatus: opt.key })}
-                        className={`h-8 px-3 text-[13px] font-medium transition-colors duration-120 ease-out whitespace-nowrap ${
+                        onClick={() => !isReadOnly && onUpdateDsa(task.id, { dsaStatus: opt.key })}
+                        className={`h-8 px-3 text-[13px] font-medium transition-colors duration-120 ease-out whitespace-nowrap disabled:opacity-50 ${
                           selected
                             ? opt.activeClass
                             : "bg-transparent text-text-2 hover:bg-surface-2 hover:text-text"

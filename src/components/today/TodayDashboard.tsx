@@ -4,15 +4,19 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Award,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Flame,
   GraduationCap,
+  History,
   Keyboard,
   Sparkles,
 } from "lucide-react";
-import { formatReadableDate } from "@/lib/date";
-import { TodayResponseDTO } from "@/types/today";
+import { addDays, formatReadableDate } from "@/lib/date";
+import { TodayResponseDTO, TodayTaskDTO } from "@/types/today";
 import { BlockCard, BlockKey } from "@/components/today/BlockCard";
 import { ReflectionModal } from "@/components/today/ReflectionModal";
+import { ExtraLearningPanel } from "@/components/today/ExtraLearningPanel";
 import { AiAssistantBar } from "@/components/ai/AiAssistantBar";
 
 const BLOCK_ORDER: BlockKey[] = [
@@ -35,10 +39,13 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
   const [reflectionOpen, setReflectionOpen] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
+  const [loadingDate, setLoadingDate] = useState(false);
 
-  const refreshPlan = useCallback(async () => {
+  const loadPlanForDate = useCallback(async (targetDate: string) => {
+    setLoadingDate(true);
+    setBannerMsg(null);
     try {
-      const res = await fetch(`/api/today?date=${encodeURIComponent(data.plan.date)}`, {
+      const res = await fetch(`/api/today?date=${encodeURIComponent(targetDate)}`, {
         cache: "no-store",
       });
       if (res.ok) {
@@ -46,9 +53,15 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
         setData(fresh);
       }
     } catch (err) {
-      console.error("Failed to refresh plan:", err);
+      console.error("Failed to load plan:", err);
+    } finally {
+      setLoadingDate(false);
     }
-  }, [data.plan.date]);
+  }, []);
+
+  const refreshPlan = useCallback(async () => {
+    await loadPlanForDate(data.plan.date);
+  }, [data.plan.date, loadPlanForDate]);
 
   useEffect(() => {
     const handler = () => {
@@ -213,6 +226,16 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
     }
   }
 
+  function handleExtraTaskAdded(newTask: TodayTaskDTO) {
+    setData((prev) => ({
+      ...prev,
+      plan: {
+        ...prev.plan,
+        tasks: [...prev.plan.tasks, newTask],
+      },
+    }));
+  }
+
   const totalTasks = data.plan.tasks.length;
   const completedTasks = data.plan.tasks.filter((t) => t.isCompleted).length;
   const completionPct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
@@ -220,8 +243,17 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
     .filter((t) => !t.isCompleted)
     .reduce((sum, t) => sum + t.timeBudgetMin, 0);
   const hasCarryOver = data.plan.tasks.some((t) => t.isCarriedOver);
+  const isFuturePreview = data.plan.date > data.meta.today;
+  const isViewingToday = data.plan.date === data.meta.today;
+  const showSundayGoal =
+    data.plan.dayType === "SUNDAY" && data.meta.lastWeeklyReview !== null;
   const dayTypeLabel = DAY_TYPE_LABEL[data.plan.dayType] ?? DAY_TYPE_LABEL.WEEKDAY;
-  const hasBanners = data.meta.isExamModeActive || hasCarryOver || Boolean(bannerMsg);
+  const hasBanners =
+    isFuturePreview ||
+    showSundayGoal ||
+    data.meta.isExamModeActive ||
+    hasCarryOver ||
+    Boolean(bannerMsg);
 
   const blockIndexByKey = useMemo(() => {
     const map = new Map<BlockKey, number>();
@@ -240,14 +272,52 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
     <div className="space-y-10">
       {/* Page Header (sits directly on page background) */}
       <header className="pb-8 border-b border-border">
-        <div className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{formatReadableDate(data.plan.date)}</span>
-          <span aria-hidden="true">·</span>
-          <span className="text-accent font-medium">
-            Day {data.meta.dayNumber} of {data.meta.totalDays}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{dayTypeLabel}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{formatReadableDate(data.plan.date)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="text-accent font-medium">
+              Day {data.meta.dayNumber} of {data.meta.totalDays}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{dayTypeLabel}</span>
+          </div>
+
+          {/* Date Switcher (< Prev | Today | Next >) */}
+          <div className="inline-flex items-center rounded-[6px] border border-border bg-surface divide-x divide-border text-xs">
+            <button
+              type="button"
+              disabled={loadingDate}
+              onClick={() => void loadPlanForDate(addDays(data.plan.date, -1))}
+              aria-label="Previous day"
+              className="px-2.5 py-1.5 text-text-2 hover:text-text hover:bg-surface-2 disabled:opacity-50 inline-flex items-center gap-1"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              Prev
+            </button>
+            <button
+              type="button"
+              disabled={loadingDate || isViewingToday}
+              onClick={() => void loadPlanForDate(data.meta.today)}
+              className={`px-3 py-1.5 font-mono font-medium ${
+                isViewingToday
+                  ? "text-accent bg-accent-soft/50"
+                  : "text-text-2 hover:text-text hover:bg-surface-2"
+              }`}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              disabled={loadingDate}
+              onClick={() => void loadPlanForDate(addDays(data.plan.date, 1))}
+              aria-label="Next day"
+              className="px-2.5 py-1.5 text-text-2 hover:text-text hover:bg-surface-2 disabled:opacity-50 inline-flex items-center gap-1"
+            >
+              Next
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
 
         <div className="mt-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
@@ -314,6 +384,38 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
       {/* Contextual Banners */}
       {hasBanners && (
         <div className="space-y-4">
+          {isFuturePreview && (
+            <div className="rounded-[6px] border border-border border-l-2 border-l-accent bg-surface px-4 py-3.5 flex items-center justify-between gap-3">
+              <span className="text-[14px] text-text-2">
+                <strong className="font-mono text-[12px] uppercase tracking-wider text-accent mr-2">
+                  Future Preview (Read-only):
+                </strong>
+                Inspecting {formatReadableDate(data.plan.date)}. Jump back to Today to log progress.
+              </span>
+              <button
+                type="button"
+                onClick={() => void loadPlanForDate(data.meta.today)}
+                className="shrink-0 text-xs font-medium text-accent hover:underline"
+              >
+                Back to Today
+              </button>
+            </div>
+          )}
+
+          {showSundayGoal && data.meta.lastWeeklyReview && (
+            <div className="rounded-[6px] border border-border border-l-2 border-l-accent bg-surface px-4 py-3.5 flex items-start gap-3">
+              <History className="h-[14px] w-[14px] text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent font-medium">
+                  Last Sunday’s Goal (Week of {data.meta.lastWeeklyReview.weekStartDate}):
+                </div>
+                <p className="mt-1 text-[14px] text-text-2 leading-relaxed">
+                  “{data.meta.lastWeeklyReview.toChange}”
+                </p>
+              </div>
+            </div>
+          )}
+
           {data.meta.isExamModeActive && (
             <div className="rounded-[6px] border border-border border-l-2 border-l-streak bg-surface px-4 py-3.5 flex items-start gap-3">
               <GraduationCap className="h-[14px] w-[14px] text-text-3 shrink-0 mt-0.5" strokeWidth={1.5} />
@@ -362,6 +464,7 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                   block={group.block}
                   index={idx}
                   tasks={group.tasks}
+                  isReadOnly={isFuturePreview}
                   onToggleTask={handleToggleTask}
                   onDismissCarryOver={handleDismissCarryOver}
                   onUpdateDsa={handleUpdateDsa}
@@ -386,6 +489,7 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                   block={group.block}
                   index={idx}
                   tasks={group.tasks}
+                  isReadOnly={isFuturePreview}
                   onToggleTask={handleToggleTask}
                   onDismissCarryOver={handleDismissCarryOver}
                   onUpdateDsa={handleUpdateDsa}
@@ -431,8 +535,9 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                 </div>
                 <button
                   type="button"
+                  disabled={isFuturePreview}
                   onClick={() => setReflectionOpen(true)}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-[6px] bg-accent text-white dark:text-[#141413] font-medium text-[14px] hover:opacity-90 transition-colors duration-120 ease-out shrink-0"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-[6px] bg-accent text-white dark:text-[#141413] font-medium text-[14px] hover:opacity-90 disabled:opacity-50 transition-colors duration-120 ease-out shrink-0"
                 >
                   Mark Day Complete
                 </button>
@@ -441,6 +546,15 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
           </section>
         </div>
       </div>
+
+      {/* Optional Extra Learning Picker when student has extra free time */}
+      {!isFuturePreview && (
+        <ExtraLearningPanel
+          key={data.plan.date}
+          date={data.plan.date}
+          onTaskAdded={handleExtraTaskAdded}
+        />
+      )}
 
       {/* Optional Gemini AI Assistant (Regenerate Tomorrow + Ask Coach) */}
       <AiAssistantBar hasGeminiKey={data.meta.hasGeminiKey} />

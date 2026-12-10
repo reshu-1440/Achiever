@@ -451,7 +451,7 @@ export function EnglishTrackerClient({
       {/* Bottom Grid: Vocabulary Log + Mistakes I Repeat */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Daily Vocabulary Log */}
-        <section className="rounded-[8px] border border-border bg-surface p-5 space-y-4">
+        <section id="vocab" className="rounded-[8px] border border-border bg-surface p-5 space-y-4">
           <div className="flex items-center gap-2">
             <BookA className="h-4 w-4 text-easy" strokeWidth={1.75} />
             <h2 className="text-base font-semibold text-text">
@@ -529,7 +529,7 @@ export function EnglishTrackerClient({
         </section>
 
         {/* Mistakes I Repeat */}
-        <section className="rounded-[8px] border border-border bg-surface p-5 space-y-4">
+        <section id="mistakes" className="rounded-[8px] border border-border bg-surface p-5 space-y-4">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 text-streak" strokeWidth={1.75} />
             <h2 className="text-base font-semibold text-text">

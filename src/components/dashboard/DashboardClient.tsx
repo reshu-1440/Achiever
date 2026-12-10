@@ -284,7 +284,7 @@ export function DashboardClient({
       </section>
 
       {/* Sunday Weekly Review + Previous Week Callback */}
-      <section className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <section id="weekly-review" className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <div className="lg:col-span-3 rounded-[8px] border border-border bg-surface p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
