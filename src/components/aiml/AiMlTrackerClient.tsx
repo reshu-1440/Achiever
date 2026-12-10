@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { BookOpen, ExternalLink, Link2, Plus } from "lucide-react";
+import { CopyStudyPromptButton } from "@/components/ui/CopyStudyPromptButton";
 
 export interface AiMlTopicDTO {
   id: number;
@@ -294,7 +295,13 @@ function TopicCard({
         </div>
       </div>
 
-      {/* Resources */}
+      {/* Study Prompt & Resources */}
+      <CopyStudyPromptButton
+        title={topic.title}
+        description={`Category: ${topic.category} (Month ${topic.month})`}
+        area="AI & ML (Python)"
+      />
+
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="text-text-3">Resources:</span>
         {resources.map((url) => (

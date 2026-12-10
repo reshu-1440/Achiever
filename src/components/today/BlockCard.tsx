@@ -13,6 +13,7 @@ import {
 import { TodayTaskDTO } from "@/types/today";
 import { FocusTimer } from "@/components/today/FocusTimer";
 import { SpeakingCountdown } from "@/components/today/SpeakingCountdown";
+import { CopyStudyPromptButton } from "@/components/ui/CopyStudyPromptButton";
 
 export type BlockKey = "DSA" | "AI_ML" | "PROJECTS_CAREER" | "ENGLISH" | "REVISION";
 
@@ -56,6 +57,7 @@ interface ParsedTaskMeta {
   difficulty?: string;
   englishType?: string;
   topicPrompt?: string;
+  kind?: "LEARN" | "CODE";
   isNonProblem?: boolean;
   isContest?: boolean;
 }
@@ -186,6 +188,9 @@ function TaskRow({
     !parsed.isContest;
   const isSpeakingTask =
     task.block === "ENGLISH" && parsed.englishType === "RECORDING";
+  const isLearningTask =
+    task.block === "AI_ML" &&
+    (parsed.kind === "LEARN" || /^Learn:/i.test(task.title));
 
   const [note, setNote] = useState(task.dsaPatternNote ?? "");
   const [savedNotice, setSavedNotice] = useState(false);
@@ -283,6 +288,15 @@ function TaskRow({
             <p className="mt-1.5 text-[14px] leading-relaxed text-text-2">
               {task.description}
             </p>
+          )}
+
+          {/* Copyable LLM Study Prompt for AI/ML Learning Tasks */}
+          {isLearningTask && (
+            <CopyStudyPromptButton
+              title={task.title}
+              description={task.description}
+              area="AI & ML (Python)"
+            />
           )}
 
           {/* Mandatory 2-minute speaking countdown */}
