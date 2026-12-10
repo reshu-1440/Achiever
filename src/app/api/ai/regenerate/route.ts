@@ -117,6 +117,7 @@ export async function POST() {
       date: tomorrow,
       startDate: settings.startDate,
       lightMode: settings.lightMode,
+      fullWeekendMode: settings.fullWeekendMode,
       examRanges,
       loadAdjustment: 0,
       roadmapDay: aiRoadmapDay,

@@ -41,6 +41,9 @@ export interface TodayMetaDTO {
   lastCompletedDate: string | null;
   theme: string;
   hasGeminiKey: boolean;
+  today: string;
+  fullWeekendMode: boolean;
+  lastWeeklyReview: { weekStartDate: string; toChange: string } | null;
 }
 
 export interface TodayResponseDTO {

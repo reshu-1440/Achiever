@@ -114,14 +114,21 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
         }
       : null;
 
-    // Pull due spaced-repetition DSA problems (revisitOn <= date)
-    const revisitProblems = await prisma.dsaProblem.findMany({
-      where: {
-        revisitOn: { lte: date },
-      },
-      orderBy: [{ revisitOn: "asc" }, { id: "asc" }],
-      take: 3,
-    });
+    // Pull due spaced-repetition DSA problems (revisitOn <= date) & weak topics
+    const [revisitProblems, weakRows] = await Promise.all([
+      prisma.dsaProblem.findMany({
+        where: {
+          revisitOn: { lte: date },
+        },
+        orderBy: [{ revisitOn: "asc" }, { id: "asc" }],
+        take: 3,
+      }),
+      prisma.dsaProblem.findMany({
+        where: { status: { in: ["NEEDED_HINT", "COULDNT_SOLVE"] } },
+        select: { topic: true },
+      }),
+    ]);
+    const weakTopics = Array.from(new Set(weakRows.map((w) => w.topic)));
 
     // Gentle missed-day carry-over:
     // 1) Check the most recent uncompleted DailyPlan before today
@@ -208,21 +215,25 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
       }
     }
 
-    // Bonus problem from week template if loadAdjustment === +1
-    const bonusProblem =
-      loadAdjustment === 1 && weekTemplate && weekTemplate.dsaProblems.length > 0
-        ? weekTemplate.dsaProblems[(dayNumber + 2) % weekTemplate.dsaProblems.length]
-        : null;
+    // Bonus problem from week template if loadAdjustment === +1 (prefer weak topics)
+    let bonusProblem = null;
+    if (loadAdjustment === 1 && weekTemplate && weekTemplate.dsaProblems.length > 0) {
+      const weakMatch = weekTemplate.dsaProblems.find((p) => weakTopics.includes(p.topic));
+      bonusProblem =
+        weakMatch ?? weekTemplate.dsaProblems[(dayNumber + 2) % weekTemplate.dsaProblems.length];
+    }
 
     const blueprint = buildPlanBlueprint({
       date,
       startDate: settings.startDate,
       lightMode: settings.lightMode,
+      fullWeekendMode: settings.fullWeekendMode,
       examRanges,
       loadAdjustment,
       roadmapDay,
       weekTemplate,
       revisitProblems,
+      weakTopics,
       carryOverTasks,
       bonusProblem,
     });
@@ -256,6 +267,12 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
     });
   }
 
+  const latestReview = await prisma.weeklyReview.findFirst({
+    where: { weekStartDate: { lt: date } },
+    orderBy: { weekStartDate: "desc" },
+    select: { weekStartDate: true, toChange: true },
+  });
+
   return {
     plan,
     meta: {
@@ -270,6 +287,9 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
       lastCompletedDate: settings.lastCompletedDate,
       theme: settings.theme,
       hasGeminiKey: Boolean(settings.geminiApiKey),
+      today: getTodayLocalDate(),
+      fullWeekendMode: settings.fullWeekendMode,
+      lastWeeklyReview: latestReview,
     },
   };
 }
