@@ -56,6 +56,12 @@ export function AppShell({
   const [lightMode, setLightMode] = useState<boolean>(initialLightMode);
   const [toggling, setToggling] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingNav, setPendingNav] = useState<{
+    target: string;
+    from: string;
+  } | null>(null);
+  const navigatingTo =
+    pendingNav && pendingNav.from === pathname ? pendingNav.target : null;
 
   async function handleLockApp() {
     await fetch("/api/auth/unlock", { method: "DELETE" });
@@ -127,7 +133,8 @@ export function AppShell({
         <nav className="flex-1 space-y-1 px-0">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active = (navigatingTo ?? pathname) === item.href;
+            const isPending = navigatingTo === item.href && pathname !== item.href;
             return (
               <Link
                 key={item.href}
@@ -135,11 +142,16 @@ export function AppShell({
                 title={item.label}
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
+                onClick={() => {
+                  if (item.href !== pathname) {
+                    setPendingNav({ target: item.href, from: pathname });
+                  }
+                }}
                 className={`relative flex items-center justify-center lg:justify-between px-3 lg:px-5 py-2 text-[14px] transition-colors duration-120 ease-out border-l-2 ${
                   active
                     ? "border-accent text-text font-medium"
                     : "border-transparent text-text-2 hover:text-text font-normal"
-                }`}
+                } ${isPending ? "opacity-75" : ""}`}
               >
                 <span className="flex items-center gap-3">
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
@@ -272,12 +284,17 @@ export function AppShell({
             <nav className="space-y-0.5">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href;
+                const active = (navigatingTo ?? pathname) === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      if (item.href !== pathname) {
+                        setPendingNav({ target: item.href, from: pathname });
+                      }
+                    }}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center justify-between py-2 pl-3 pr-1 text-[14px] border-l-2 transition-colors duration-120 ease-out ${
                       active
@@ -337,6 +354,16 @@ export function AppShell({
           </div>
         )}
       </header>
+
+      {/* Instant top progress indicator during dynamic route transitions */}
+      {navigatingTo !== null && (
+        <div
+          aria-hidden="true"
+          className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-accent/20 overflow-hidden pointer-events-none"
+        >
+          <div className="h-full w-2/3 bg-accent animate-pulse" />
+        </div>
+      )}
 
       {/* Main Content: fills full available width with balanced editorial padding */}
       <main className="flex-1 min-w-0 sm:pl-16 lg:pl-[248px]">
