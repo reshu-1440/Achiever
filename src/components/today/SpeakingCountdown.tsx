@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Mic, Pause, Play, RotateCcw } from "lucide-react";
 
 interface SpeakingCountdownProps {
@@ -18,12 +18,39 @@ export function SpeakingCountdown({
   const [secondsLeft, setSecondsLeft] = useState(DURATION);
   const [running, setRunning] = useState(false);
 
+  // Optional in-memory microphone self-playback (not saved to SQLite)
+  const [recordMic, setRecordMic] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [micError, setMicError] = useState<string | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  function stopMicStream() {
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      stopMicStream();
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           setRunning(false);
+          stopMicStream();
           if (!isCompleted) {
             onComplete();
           }
@@ -35,8 +62,53 @@ export function SpeakingCountdown({
     return () => window.clearInterval(id);
   }, [running, isCompleted, onComplete]);
 
+  async function toggleRun() {
+    if (running) {
+      setRunning(false);
+      if (recorderRef.current?.state === "recording") {
+        recorderRef.current.pause();
+      }
+      return;
+    }
+
+    setMicError(null);
+    if (recordMic && (!recorderRef.current || recorderRef.current.state === "inactive")) {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setMicError("Mic recording requires HTTPS or localhost.");
+        } else {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          streamRef.current = stream;
+          const recorder = new MediaRecorder(stream);
+          chunksRef.current = [];
+          recorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) chunksRef.current.push(ev.data);
+          };
+          recorder.onstop = () => {
+            const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+            if (blob.size > 0) {
+              setAudioUrl((prev) => {
+                if (prev) URL.revokeObjectURL(prev);
+                return URL.createObjectURL(blob);
+              });
+            }
+          };
+          recorder.start();
+          recorderRef.current = recorder;
+        }
+      } catch {
+        setMicError("Mic permission denied — running timer without audio.");
+      }
+    } else if (recorderRef.current?.state === "paused") {
+      recorderRef.current.resume();
+    }
+
+    setRunning(true);
+  }
+
   function reset() {
     setRunning(false);
+    stopMicStream();
     setSecondsLeft(DURATION);
   }
 
@@ -52,13 +124,23 @@ export function SpeakingCountdown({
           <span>Mandatory 2-Min Speaking Prompt</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-[11px] text-text-2 cursor-pointer mr-1">
+            <input
+              type="checkbox"
+              checked={recordMic}
+              disabled={running}
+              onChange={(e) => setRecordMic(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[var(--accent)]"
+            />
+            Self-playback
+          </label>
           <span className="font-mono text-[15px] font-medium tabular-nums text-text">
             {mins}:{secs}
           </span>
           <button
             type="button"
-            onClick={() => setRunning((r) => !r)}
+            onClick={() => void toggleRun()}
             className="inline-flex items-center gap-1.5 rounded-[6px] bg-accent text-white dark:text-[#141413] px-2.5 py-1 text-[12px] font-medium hover:opacity-90 transition-colors duration-120 ease-out"
           >
             {running ? (
@@ -92,6 +174,17 @@ export function SpeakingCountdown({
           style={{ width: `${isCompleted ? 100 : progressPct}%` }}
         />
       </div>
+
+      {micError && <div className="text-[11px] text-medium">{micError}</div>}
+
+      {audioUrl && (
+        <div className="pt-1 space-y-1">
+          <div className="text-[11px] font-mono text-text-3">
+            In-memory playback (spot filler words &amp; pace; cleared on reload):
+          </div>
+          <audio controls src={audioUrl} className="w-full h-8" />
+        </div>
+      )}
 
       {secondsLeft === 0 && (
         <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent">

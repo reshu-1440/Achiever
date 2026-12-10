@@ -10,6 +10,7 @@ import {
   Shuffle,
   Sparkles,
   Trash2,
+  Volume2,
 } from "lucide-react";
 import { SpeakingCountdown } from "@/components/today/SpeakingCountdown";
 
@@ -241,6 +242,15 @@ export function EnglishTrackerClient({
       setIntroSaved(true);
       window.setTimeout(() => setIntroSaved(false), 2000);
     }
+  }
+
+  function speakWord(text: string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
   }
 
   async function handleLogConfidence(rating: number) {
@@ -510,6 +520,15 @@ export function EnglishTrackerClient({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm text-text">{v.word}</span>
+                      <button
+                        type="button"
+                        onClick={() => speakWord(`${v.word}. ${v.sentence}`)}
+                        title="Listen to pronunciation (offline TTS)"
+                        aria-label={`Pronounce ${v.word}`}
+                        className="p-1 rounded-[4px] text-accent hover:bg-surface border border-transparent hover:border-border"
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                      </button>
                       <span className="text-xs text-text-2">— {v.meaning}</span>
                     </div>
                     <p className="text-xs text-text-2 italic">“{v.sentence}”</p>
