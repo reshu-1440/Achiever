@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   title: "Achiever — Daily Learning & Internship Prep",
   description:
     "Personal 6-month daily execution system for DSA, AI/ML, Full-Stack Projects, English, and Internship Prep.",
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {

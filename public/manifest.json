@@ -1,0 +1,16 @@
+{
+  "name": "Achiever — Daily Learning & Internship Prep",
+  "short_name": "Achiever",
+  "description": "Personal 6-month daily execution OS for DSA, AI/ML, Projects, English, and Internships.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141413",
+  "theme_color": "#1F5F4A",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

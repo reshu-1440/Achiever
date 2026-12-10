@@ -12,6 +12,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import { OutreachTemplates } from "@/components/internships/OutreachTemplates";
 
 export interface InternshipDTO {
   id: number;
@@ -468,6 +469,9 @@ export function InternshipsClient({
           })}
         </div>
       </section>
+
+      {/* Outreach & Referral Templates */}
+      <OutreachTemplates applications={apps} />
 
       {/* Resume & Profile Checklist */}
       <section className="rounded-[8px] border border-border bg-surface p-5 space-y-4">
