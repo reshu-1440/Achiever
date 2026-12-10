@@ -1,11 +1,23 @@
-import { PhasePlaceholder } from "@/components/layout/PhasePlaceholder";
+import { prisma } from "@/lib/prisma";
+import { getTodayLocalDate } from "@/lib/date";
+import { getOrCreateSettings } from "@/lib/planner/service";
+import { DsaTrackerClient } from "@/components/dsa/DsaTrackerClient";
 
-export default function DsaPage() {
+export const dynamic = "force-dynamic";
+
+export default async function DsaPage() {
+  const [problems, settings] = await Promise.all([
+    prisma.dsaProblem.findMany({
+      orderBy: [{ revisitOn: "asc" }, { solvedDate: "desc" }, { id: "desc" }],
+    }),
+    getOrCreateSettings(),
+  ]);
+
   return (
-    <PhasePlaceholder
-      title="DSA Tracker & Spaced Repetition"
-      phase={2}
-      description="Your 36 pre-loaded problems and daily LeetCode solves are already being tracked in SQLite. The full searchable table, spaced-repetition queue, and topic/difficulty charts arrive in Phase 2."
+    <DsaTrackerClient
+      initialProblems={problems}
+      today={getTodayLocalDate()}
+      planStartDate={settings.startDate}
     />
   );
 }
