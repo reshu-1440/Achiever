@@ -14,6 +14,7 @@ import {
   Upload,
 } from "lucide-react";
 import { ExamRange } from "@/lib/planner/generator";
+import { SettingsGuideSection } from "@/components/settings/SettingsGuideSection";
 
 const subscribeNoop = () => () => {};
 
@@ -597,6 +598,9 @@ export function SettingsClient({
           </label>
         </div>
       </section>
+
+      {/* 6. Built-in Platform Handbook & 6-Month Playbook */}
+      <SettingsGuideSection />
     </div>
   );
 }
