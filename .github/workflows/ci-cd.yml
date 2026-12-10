@@ -33,6 +33,8 @@ jobs:
         run: npm ci
 
       - name: Validate PostgreSQL Prisma schema
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/ci_check"
         run: npx prisma validate --schema=prisma/schema.postgres.prisma
 
       - name: Push SQLite schema & test seed script
