@@ -27,12 +27,12 @@ interface AppShellProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "Today", icon: CheckSquare, phase: 1 },
-  { href: "/dsa", label: "DSA", icon: Code2, phase: 2 },
-  { href: "/aiml", label: "AI / ML", icon: BookOpen, phase: 2 },
-  { href: "/english", label: "English", icon: MessageSquare, phase: 2 },
-  { href: "/projects", label: "Projects", icon: FolderGit2, phase: 3 },
-  { href: "/internships", label: "Internships", icon: Briefcase, phase: 3 },
-  { href: "/dashboard", label: "Progress", icon: LayoutDashboard, phase: 3 },
+  { href: "/dsa", label: "DSA", icon: Code2, phase: 1 },
+  { href: "/aiml", label: "AI / ML", icon: BookOpen, phase: 1 },
+  { href: "/english", label: "English", icon: MessageSquare, phase: 1 },
+  { href: "/projects", label: "Projects", icon: FolderGit2, phase: 1 },
+  { href: "/internships", label: "Internships", icon: Briefcase, phase: 1 },
+  { href: "/dashboard", label: "Progress", icon: LayoutDashboard, phase: 1 },
   { href: "/settings", label: "Settings", icon: Settings, phase: 4 },
 ];
 
