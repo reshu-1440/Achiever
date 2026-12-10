@@ -237,7 +237,7 @@ export function SettingsClient({
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full space-y-6">
       <div className="pb-4 border-b border-border">
         <h1 className="font-serif text-[28px] sm:text-[32px] leading-[1.15] tracking-[-0.01em] font-medium text-text">
           Settings & Backup
