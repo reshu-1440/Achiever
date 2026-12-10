@@ -22,6 +22,7 @@ export interface SettingsDTO {
   theme: string;
   lightMode: boolean;
   fullWeekendMode: boolean;
+  freezeStreakOnExam: boolean;
   examRangesJson: string;
   reminderTime: string;
   reminderEnabled: boolean;
@@ -56,6 +57,9 @@ export function SettingsClient({
   const [lightMode, setLightMode] = useState(initialSettings.lightMode);
   const [fullWeekendMode, setFullWeekendMode] = useState(
     initialSettings.fullWeekendMode
+  );
+  const [freezeStreakOnExam, setFreezeStreakOnExam] = useState(
+    initialSettings.freezeStreakOnExam
   );
   const [examRanges, setExamRanges] = useState<ExamRange[]>(
     parseExamRanges(initialSettings.examRangesJson)
@@ -331,6 +335,26 @@ export function SettingsClient({
               }`}
             >
               Full-Day Weekends: {fullWeekendMode ? "ON" : "OFF"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !freezeStreakOnExam;
+                setFreezeStreakOnExam(next);
+                void savePatch(
+                  { freezeStreakOnExam: next },
+                  `Exam Streak Freeze turned ${next ? "ON (streak protected during exam dates)" : "OFF"}.`
+                );
+              }}
+              className={`px-3.5 py-1.5 rounded-[6px] border text-xs font-semibold transition-colors ${
+                freezeStreakOnExam
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-border bg-surface-2 text-text-2 hover:text-text"
+              }`}
+              title="Keeps your daily streak intact if you skip a day inside an exam date range"
+            >
+              Exam Streak Freeze: {freezeStreakOnExam ? "ON" : "OFF"}
             </button>
 
             <button

@@ -37,6 +37,10 @@ export async function PATCH(request: NextRequest) {
         lightMode: d.lightMode !== undefined ? d.lightMode : current.lightMode,
         fullWeekendMode:
           d.fullWeekendMode !== undefined ? d.fullWeekendMode : current.fullWeekendMode,
+        freezeStreakOnExam:
+          d.freezeStreakOnExam !== undefined
+            ? d.freezeStreakOnExam
+            : current.freezeStreakOnExam,
         examRangesJson:
           d.examRanges !== undefined
             ? JSON.stringify(d.examRanges)

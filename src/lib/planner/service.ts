@@ -433,12 +433,15 @@ export async function completeDayWithReflection(params: {
   });
 
   const yesterday = addDays(date, -1);
+  const examRanges = safeJsonParse<ExamRange[]>(settings.examRangesJson, []);
   const streak = computeUpdatedStreak({
     currentStreak: settings.currentStreak,
     longestStreak: settings.longestStreak,
     lastCompletedDate: settings.lastCompletedDate,
     completedDate: date,
     yesterdayDate: yesterday,
+    freezeStreakOnExam: settings.freezeStreakOnExam,
+    examRanges,
   });
 
   const updatedSettings = await prisma.appSettings.update({

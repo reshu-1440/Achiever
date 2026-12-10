@@ -18,6 +18,7 @@ model AppSettings {
   theme             String  @default("dark") // "dark" | "light"
   lightMode         Boolean @default(false) // Manual exam/light-day toggle
   fullWeekendMode   Boolean @default(true) // Expand Sat/Sun for full-day free weekends
+  freezeStreakOnExam Boolean @default(true) // Protect streak during active exam date ranges
   examRangesJson    String  @default("[]") // JSON array of { id, label, startDate, endDate }
   reminderTime      String  @default("18:00")
   reminderEnabled   Boolean @default(false)
@@ -80,6 +81,7 @@ model DsaProblem {
   attempts     Int      @default(1)
   timeTakenMin Int?
   patternNote  String?
+  codeSnippet  String?  // Optional C++ pattern snippet / template for fast revision
   solvedDate   String?  // YYYY-MM-DD
   revisitOn    String?  // YYYY-MM-DD
   revisitStage Int      @default(0) // 0=none, 1=+1d, 2=+3d, 3=+7d, 4=+21d

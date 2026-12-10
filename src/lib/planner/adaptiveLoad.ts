@@ -1,3 +1,6 @@
+import { addDays, diffDays } from "@/lib/date";
+import { ExamRange, findActiveExamRange } from "@/lib/planner/generator";
+
 /**
  * Adaptive load logic (Section 3.13):
  * - If the user rates difficulty 5 twice in a row -> return -1 (lighten tomorrow's load).
@@ -23,8 +26,32 @@ export function computeNextDayLoadAdjustment(
 }
 
 /**
+ * Returns true if every skipped calendar day strictly between `lastCompletedDate`
+ * and `completedDate` falls inside at least one configured exam range.
+ */
+export function didExamProtectGap(
+  lastCompletedDate: string,
+  completedDate: string,
+  examRanges: ExamRange[]
+): boolean {
+  if (examRanges.length === 0) return false;
+  const gapDays = diffDays(lastCompletedDate, completedDate) - 1;
+  if (gapDays <= 0 || gapDays > 60) return false;
+
+  for (let offset = 1; offset <= gapDays; offset++) {
+    const skippedDate = addDays(lastCompletedDate, offset);
+    if (!findActiveExamRange(skippedDate, examRanges)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Updates consecutive daily streak when marking a day complete.
  * Completing the same day twice is idempotent and preserves the current streak.
+ * If `freezeStreakOnExam` is enabled and all skipped gap days were inside an
+ * active exam range, the streak continues instead of resetting to 1.
  */
 export function computeUpdatedStreak(params: {
   currentStreak: number;
@@ -32,12 +59,22 @@ export function computeUpdatedStreak(params: {
   lastCompletedDate: string | null;
   completedDate: string;
   yesterdayDate: string;
+  freezeStreakOnExam?: boolean;
+  examRanges?: ExamRange[];
 }): {
   currentStreak: number;
   longestStreak: number;
   lastCompletedDate: string;
 } {
-  const { currentStreak, longestStreak, lastCompletedDate, completedDate, yesterdayDate } = params;
+  const {
+    currentStreak,
+    longestStreak,
+    lastCompletedDate,
+    completedDate,
+    yesterdayDate,
+    freezeStreakOnExam = false,
+    examRanges = [],
+  } = params;
 
   if (lastCompletedDate === completedDate) {
     return {
@@ -47,7 +84,14 @@ export function computeUpdatedStreak(params: {
     };
   }
 
-  const nextStreak = lastCompletedDate === yesterdayDate ? currentStreak + 1 : 1;
+  const isConsecutive = lastCompletedDate === yesterdayDate;
+  const isExamProtected =
+    !isConsecutive &&
+    lastCompletedDate !== null &&
+    freezeStreakOnExam &&
+    didExamProtectGap(lastCompletedDate, completedDate, examRanges);
+
+  const nextStreak = isConsecutive || isExamProtected ? currentStreak + 1 : 1;
   return {
     currentStreak: nextStreak,
     longestStreak: Math.max(longestStreak, nextStreak),
