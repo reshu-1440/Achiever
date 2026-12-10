@@ -40,6 +40,14 @@ if not exist "node_modules" (
         pause
         exit /b 1
     )
+) else if not exist "node_modules\@tailwindcss\postcss" (
+    echo [SETUP] Missing frontend CSS plugin - running npm install...
+    call npm install
+    if errorlevel 1 (
+        echo [ERROR] npm install failed.
+        pause
+        exit /b 1
+    )
 )
 
 if not exist "node_modules\.prisma\client" (
