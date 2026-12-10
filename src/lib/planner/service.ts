@@ -50,14 +50,18 @@ export const getOrCreateSettings = cache(async () => {
 
 /**
  * Loads or generates the DailyPlan for `targetDate` (defaults to local today).
+ * Pass `settingsOverride` after mutating AppSettings within the same request to bypass React.cache.
  */
-export async function getOrCreateDailyPlan(targetDate?: string) {
+export async function getOrCreateDailyPlan(
+  targetDate?: string,
+  settingsOverride?: Awaited<ReturnType<typeof getOrCreateSettings>>
+) {
   const today = getTodayLocalDate();
   const date = targetDate ?? today;
 
   // Fetch settings, existing plan, and latest weekly review in a single parallel batch
   const [settings, existingPlan, latestReview] = await Promise.all([
-    getOrCreateSettings(),
+    settingsOverride ? Promise.resolve(settingsOverride) : getOrCreateSettings(),
     prisma.dailyPlan.findUnique({
       where: { date },
       include: {

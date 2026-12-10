@@ -74,7 +74,7 @@ export async function PATCH(request: NextRequest) {
         const anyCompleted = existingToday.tasks.some((t) => t.isCompleted);
         if (!anyCompleted) {
           await prisma.dailyPlan.delete({ where: { id: existingToday.id } });
-          await getOrCreateDailyPlan(today);
+          await getOrCreateDailyPlan(today, updated);
         }
       }
     }
