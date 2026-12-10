@@ -1,7 +1,29 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { getOrCreateSettings } from "@/lib/planner/service";
 import { AppShell } from "@/components/layout/AppShell";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Achiever — Daily Learning & Internship Prep",
@@ -27,8 +49,11 @@ export default async function RootLayout({
   const isDark = settings.theme !== "light";
 
   return (
-    <html lang="en" className={`h-full antialiased ${isDark ? "dark" : ""}`}>
-      <body className="min-h-full bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
+    <html
+      lang="en"
+      className={`${newsreader.variable} ${geistSans.variable} ${geistMono.variable} antialiased ${isDark ? "dark" : ""}`}
+    >
+      <body className="min-h-screen bg-bg text-text font-sans">
         <AppShell initialTheme={isDark ? "dark" : "light"} initialLightMode={settings.lightMode}>
           {children}
         </AppShell>

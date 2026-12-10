@@ -65,9 +65,9 @@ export function FocusTimer({ blockMinutes }: FocusTimerProps) {
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 text-xs">
-      <Timer className="h-3.5 w-3.5 text-indigo-500" />
-      <span className="font-mono font-semibold tabular-nums min-w-[44px] text-center">
+    <div className="inline-flex items-center gap-1.5">
+      <Timer className="h-4 w-4 text-text-3 shrink-0" strokeWidth={1.5} />
+      <span className="font-mono text-[15px] font-medium tabular-nums min-w-[48px] text-center text-text">
         {mins}:{secs}
       </span>
 
@@ -75,24 +75,28 @@ export function FocusTimer({ blockMinutes }: FocusTimerProps) {
         type="button"
         onClick={() => setRunning((r) => !r)}
         aria-label={running ? "Pause focus timer" : "Start focus timer"}
-        className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+        className="h-7 w-7 inline-flex items-center justify-center rounded-[6px] text-text-2 hover:bg-surface-2 hover:text-text transition-colors duration-120 ease-out"
       >
-        {running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+        {running ? (
+          <Pause className="h-3.5 w-3.5" strokeWidth={1.5} />
+        ) : (
+          <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
+        )}
       </button>
 
       <button
         type="button"
         onClick={reset}
         aria-label="Reset focus timer"
-        className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors"
+        className="h-7 w-7 inline-flex items-center justify-center rounded-[6px] text-text-3 hover:bg-surface-2 hover:text-text transition-colors duration-120 ease-out"
       >
-        <RotateCcw className="h-3 w-3" />
+        <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
       </button>
 
       <button
         type="button"
         onClick={() => switchMode(mode === "pomodoro" ? "block" : "pomodoro")}
-        className="hidden sm:inline-block ml-0.5 text-[10px] px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:opacity-90"
+        className="ml-0.5 font-mono text-[11px] leading-none px-1.5 py-1 rounded-[4px] border border-border text-text-3 hover:border-border-strong hover:text-text-2 transition-colors duration-120 ease-out"
         title="Switch between 25m Pomodoro and full block timer"
       >
         {mode === "pomodoro" ? "25m" : `${blockMinutes}m`}

@@ -4,25 +4,81 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --bg: #F7F5F0;
+  --surface: #FBFAF7;
+  --surface-2: #F0EDE6;
+  --border: #E3DED3;
+  --border-strong: #CFC8B8;
+  --text: #1A1915;
+  --text-2: #5C584F;
+  --text-3: #8C877C;
+  --accent: #1F5F4A;
+  --accent-soft: #E3EDE8;
+  --streak: #B45309;
+  --easy: #2F7D4F;
+  --medium: #A16207;
+  --hard: #B42318;
+  --medium-soft: rgba(161, 98, 7, 0.12);
+  --hard-soft: rgba(180, 35, 24, 0.10);
 }
 
 .dark {
-  --background: #070b14;
-  --foreground: #f1f5f9;
+  --bg: #141413;
+  --surface: #1B1A18;
+  --surface-2: #23221F;
+  --border: #2E2C28;
+  --border-strong: #3D3A35;
+  --text: #EDEAE3;
+  --text-2: #A8A398;
+  --text-3: #77736A;
+  --accent: #6FBF9B;
+  --accent-soft: #1F2E28;
+  --streak: #E0913A;
+  --easy: #6FBF8A;
+  --medium: #D9A441;
+  --hard: #E5675B;
+  --medium-soft: rgba(217, 164, 65, 0.15);
+  --hard-soft: rgba(229, 103, 91, 0.15);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-streak: var(--streak);
+  --color-easy: var(--easy);
+  --color-medium: var(--medium);
+  --color-hard: var(--hard);
+  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-html,
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }

@@ -42,16 +42,16 @@ export function ReflectionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reflection-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0e1526] p-5 shadow-xl">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-indigo-500" />
-            <h2 id="reflection-title" className="text-base font-semibold">
+      <div className="w-full max-w-md rounded-[8px] border border-border bg-surface p-6">
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="h-4 w-4 text-accent" strokeWidth={1.5} />
+            <h2 id="reflection-title" className="font-serif text-[22px] font-medium text-text leading-snug">
               Daily Reflection & Streak Check-In
             </h2>
           </div>
@@ -59,15 +59,15 @@ export function ReflectionModal({
             type="button"
             onClick={onClose}
             aria-label="Close reflection modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-[6px] text-text-3 hover:bg-surface-2 hover:text-text transition-colors duration-120 ease-out"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label className="block text-[13px] font-medium text-text-2 mb-2.5">
               How demanding was today? (1 = very easy, 5 = exhausting)
             </label>
             <div className="grid grid-cols-5 gap-2">
@@ -76,18 +76,18 @@ export function ReflectionModal({
                   key={num}
                   type="button"
                   onClick={() => setRating(num)}
-                  className={`py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+                  className={`py-2.5 rounded-[6px] border font-mono text-[14px] font-medium transition-colors duration-120 ease-out ${
                     rating === num
-                      ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
-                      : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400"
+                      ? "bg-accent border-accent text-white dark:text-[#141413]"
+                      : "border-border text-text-2 hover:bg-surface-2 hover:text-text"
                   }`}
                 >
                   {num}
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-              Selected: <span className="font-medium text-indigo-500">{RATING_LABELS[rating]}</span>
+            <p className="mt-2 text-[13px] text-text-2">
+              Selected: <span className="font-medium text-accent">{RATING_LABELS[rating]}</span>
               {rating <= 2 && " — Tomorrow will include +1 bonus DSA problem."}
               {rating === 5 && " — Two 5/5 days in a row will automatically lighten tomorrow."}
             </p>
@@ -96,7 +96,7 @@ export function ReflectionModal({
           <div>
             <label
               htmlFor="reflection-note"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5"
+              className="block text-[13px] font-medium text-text-2 mb-1.5"
             >
               One-line note (what clicked or what slowed you down?)
             </label>
@@ -107,22 +107,22 @@ export function ReflectionModal({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g. Hashing patterns felt clear; need faster C++ STL syntax."
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-[6px] border border-border focus:border-border-strong bg-surface-2 px-3.5 py-2.5 text-[14px] text-text placeholder:text-text-3 transition-colors duration-120 ease-out"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-[6px] border border-border text-[13px] font-medium text-text-2 hover:bg-surface-2 hover:text-text transition-colors duration-120 ease-out"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-colors"
+              className="px-4 py-2 rounded-[6px] bg-accent text-white dark:text-[#141413] text-[13px] font-medium hover:opacity-90 disabled:opacity-60 transition-colors duration-120 ease-out"
             >
               {submitting ? "Saving..." : "Complete Day & Update Streak"}
             </button>

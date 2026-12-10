@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Mic, Pause, Play, RotateCcw, CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Mic, Pause, Play, RotateCcw } from "lucide-react";
 
 interface SpeakingCountdownProps {
   topic: string;
@@ -45,29 +45,29 @@ export function SpeakingCountdown({
   const progressPct = Math.round(((DURATION - secondsLeft) / DURATION) * 100);
 
   return (
-    <div className="mt-2 rounded-xl border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-500/10 p-3 space-y-2.5">
+    <div className="mt-3 rounded-[6px] border border-border border-l-2 border-l-accent bg-surface-2 p-3.5 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-          <Mic className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] font-medium text-accent">
+          <Mic className="h-3.5 w-3.5" strokeWidth={1.5} />
           <span>Mandatory 2-Min Speaking Prompt</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-mono text-sm font-bold tabular-nums text-indigo-900 dark:text-indigo-200">
+          <span className="font-mono text-[15px] font-medium tabular-nums text-text">
             {mins}:{secs}
           </span>
           <button
             type="button"
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-[6px] bg-accent text-white dark:text-[#141413] px-2.5 py-1 text-[12px] font-medium hover:opacity-90 transition-colors duration-120 ease-out"
           >
             {running ? (
               <>
-                <Pause className="h-3 w-3" /> Pause
+                <Pause className="h-3 w-3" strokeWidth={1.5} /> Pause
               </>
             ) : (
               <>
-                <Play className="h-3 w-3" /> {secondsLeft === DURATION ? "Start 2:00" : "Resume"}
+                <Play className="h-3 w-3" strokeWidth={1.5} /> {secondsLeft === DURATION ? "Start 2:00" : "Resume"}
               </>
             )}
           </button>
@@ -75,27 +75,27 @@ export function SpeakingCountdown({
             type="button"
             onClick={reset}
             aria-label="Reset 2-minute timer"
-            className="p-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-[6px] border border-border text-text-2 hover:bg-surface hover:text-text transition-colors duration-120 ease-out"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
-      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+      <p className="text-[14px] text-text leading-relaxed">
         “{topic}”
       </p>
 
-      <div className="h-1.5 w-full rounded-full bg-indigo-200/60 dark:bg-indigo-950 overflow-hidden">
+      <div className="h-1 w-full rounded-[1px] bg-border overflow-hidden">
         <div
-          className="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-300"
+          className="h-full bg-accent transition-all duration-120 ease-out"
           style={{ width: `${isCompleted ? 100 : progressPct}%` }}
         />
       </div>
 
       {secondsLeft === 0 && (
-        <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-          <CheckCircle2 className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent">
+          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
           2-minute session finished! Note 3 mistakes below.
         </div>
       )}

@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Award,
-  Calendar,
   CheckCircle2,
   Flame,
   GraduationCap,
@@ -23,23 +22,11 @@ const BLOCK_ORDER: BlockKey[] = [
   "REVISION",
 ];
 
-const DAY_TYPE_LABEL: Record<string, { text: string; className: string }> = {
-  WEEKDAY: {
-    text: "Standard Split",
-    className: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-  },
-  SATURDAY: {
-    text: "Saturday Contest + Sprint",
-    className: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  },
-  SUNDAY: {
-    text: "Sunday Review & Rest",
-    className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  },
-  LIGHT: {
-    text: "Exam / Light Mode (~2h)",
-    className: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  },
+const DAY_TYPE_LABEL: Record<string, string> = {
+  WEEKDAY: "Standard Split",
+  SATURDAY: "Saturday Contest + Sprint",
+  SUNDAY: "Sunday Review & Rest",
+  LIGHT: "Exam / Light Mode (~2h)",
 };
 
 export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO }) {
@@ -216,168 +203,241 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
     .filter((t) => !t.isCompleted)
     .reduce((sum, t) => sum + t.timeBudgetMin, 0);
   const hasCarryOver = data.plan.tasks.some((t) => t.isCarriedOver);
-  const dayTypeStyle = DAY_TYPE_LABEL[data.plan.dayType] ?? DAY_TYPE_LABEL.WEEKDAY;
+  const dayTypeLabel = DAY_TYPE_LABEL[data.plan.dayType] ?? DAY_TYPE_LABEL.WEEKDAY;
+  const hasBanners = data.meta.isExamModeActive || hasCarryOver || Boolean(bannerMsg);
+
+  const blockIndexByKey = useMemo(() => {
+    const map = new Map<BlockKey, number>();
+    groupedBlocks.forEach((g, idx) => map.set(g.block, idx));
+    return map;
+  }, [groupedBlocks]);
+
+  const leftBlocks = groupedBlocks.filter(
+    (g) => g.block === "DSA" || g.block === "REVISION"
+  );
+  const rightBlocks = groupedBlocks.filter(
+    (g) => g.block !== "DSA" && g.block !== "REVISION"
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Top Header Card */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0e1526] p-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                <Calendar className="h-3.5 w-3.5 text-indigo-500" />
-                {formatReadableDate(data.plan.date)}
-              </span>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-600 text-white">
-                Day {data.meta.dayNumber} of {data.meta.totalDays}
-              </span>
-              <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${dayTypeStyle.className}`}>
-                {dayTypeStyle.text}
-              </span>
-            </div>
+    <div className="space-y-10">
+      {/* Page Header (sits directly on page background) */}
+      <header className="pb-8 border-b border-border">
+        <div className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{formatReadableDate(data.plan.date)}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-accent font-medium">
+            Day {data.meta.dayNumber} of {data.meta.totalDays}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{dayTypeLabel}</span>
+        </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight pt-1">
+        <div className="mt-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
+          <div>
+            <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.1] tracking-[-0.01em] font-medium text-text">
               Month {data.meta.monthNumber} · Week {data.meta.weekNumber} Focus
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2.5 text-[15px] sm:text-[16px] text-text-2 leading-relaxed">
               One step at a time. Follow today’s blocks and keep your streak alive.
             </p>
           </div>
 
-          {/* Streak Pill */}
-          <div className="flex items-center gap-3 self-start sm:self-center rounded-2xl border border-orange-200/80 dark:border-orange-500/25 bg-orange-50/70 dark:bg-orange-500/10 px-4 py-3">
-            <Flame className="h-6 w-6 text-orange-500 shrink-0" />
-            <div>
-              <div className="text-lg font-bold leading-none text-orange-700 dark:text-orange-300">
-                {data.meta.currentStreak} day{data.meta.currentStreak === 1 ? "" : "s"}
-              </div>
-              <div className="text-[11px] text-orange-600/80 dark:text-orange-400/80 mt-0.5">
-                Best streak: {data.meta.longestStreak}
-              </div>
+          <div className="sm:text-right shrink-0">
+            <div className="inline-flex items-baseline gap-2">
+              <Flame className="h-4 w-4 text-streak self-center shrink-0" strokeWidth={1.5} />
+              <span className="font-mono text-[32px] leading-none font-medium text-streak">
+                {data.meta.currentStreak}
+              </span>
+              <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-text-2">
+                day{data.meta.currentStreak === 1 ? "" : "s"}
+              </span>
+            </div>
+            <div className="mt-1 font-mono text-[12px] uppercase tracking-[0.06em] text-text-3">
+              Best streak: {data.meta.longestStreak}
             </div>
           </div>
         </div>
 
-        {/* Daily Progress Bar */}
-        <div className="mt-5 space-y-2">
-          <div className="flex items-center justify-between text-xs font-medium">
-            <span className="text-slate-600 dark:text-slate-300">
-              Today’s progress: <strong className="text-slate-900 dark:text-white">{completedTasks}/{totalTasks}</strong> tasks ({completionPct}%)
+        {/* Segmented Daily Progress */}
+        <div className="mt-7 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px] uppercase tracking-[0.06em]">
+            <span className="text-text-2">
+              Today’s progress: <span className="text-text font-medium">{completedTasks}/{totalTasks}</span> tasks ({completionPct}%)
             </span>
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-text-3">
               {remainingMin > 0 ? `~${remainingMin} min remaining` : "All blocks done!"}
             </span>
           </div>
-          <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
-              style={{ width: `${completionPct}%` }}
-            />
+
+          <div
+            className="flex gap-[2px] h-1 w-full"
+            role="progressbar"
+            aria-valuenow={completionPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Daily task progress"
+          >
+            {totalTasks > 0 ? (
+              Array.from({ length: totalTasks }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className={`flex-1 h-full rounded-[1px] transition-colors duration-120 ease-out ${
+                    idx < completedTasks ? "bg-accent" : "bg-surface-2"
+                  }`}
+                />
+              ))
+            ) : (
+              <div className="flex-1 h-full rounded-[1px] bg-surface-2" />
+            )}
           </div>
         </div>
-      </section>
+      </header>
 
       {/* Contextual Banners */}
-      {data.meta.isExamModeActive && (
-        <div className="rounded-xl border border-amber-300/60 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-amber-800 dark:text-amber-200">
-          <GraduationCap className="h-4 w-4 shrink-0" />
-          <span>
-            <strong>{data.meta.activeExamLabel ?? "Exam Mode"} active:</strong> Today’s plan is trimmed to ~2 hours (1 DSA, 30m AI/ML, 15m English) so you can focus on college exams without losing momentum.
-          </span>
-        </div>
-      )}
-
-      {hasCarryOver && (
-        <div className="rounded-xl border border-sky-300/60 dark:border-sky-500/30 bg-sky-50/80 dark:bg-sky-500/10 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-sky-800 dark:text-sky-200">
-          <Sparkles className="h-4 w-4 shrink-0" />
-          <span>
-            <strong>Gentle catch-up plan:</strong> Up to 2 high-priority tasks from your last missed day were brought forward cleanly—no backlog pile-up.
-          </span>
-        </div>
-      )}
-
-      {bannerMsg && (
-        <div className="rounded-xl border border-emerald-300/60 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200">
-          {bannerMsg}
-        </div>
-      )}
-
-      {/* Task Blocks */}
-      <div className="space-y-4">
-        {groupedBlocks.map((group, idx) => (
-          <BlockCard
-            key={group.block}
-            block={group.block}
-            index={idx}
-            tasks={group.tasks}
-            onToggleTask={handleToggleTask}
-            onUpdateDsa={handleUpdateDsa}
-          />
-        ))}
-      </div>
-
-      {/* Mark Day Complete Section */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0e1526] p-5 shadow-sm">
-        {data.plan.isCompleted ? (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="h-6 w-6 text-emerald-500 shrink-0 mt-0.5" />
+      {hasBanners && (
+        <div className="space-y-4">
+          {data.meta.isExamModeActive && (
+            <div className="rounded-[6px] border border-border border-l-2 border-l-streak bg-surface px-4 py-3.5 flex items-start gap-3">
+              <GraduationCap className="h-[14px] w-[14px] text-text-3 shrink-0 mt-0.5" strokeWidth={1.5} />
               <div>
-                <h3 className="font-semibold text-base text-emerald-700 dark:text-emerald-300">
-                  Day {data.meta.dayNumber} Completed
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                  Difficulty rated <strong>{data.plan.reflectionRating ?? "-"}/5</strong>
-                  {data.plan.reflectionNote ? ` — “${data.plan.reflectionNote}”` : ""}
+                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-streak font-medium">
+                  {data.meta.activeExamLabel ?? "Exam Mode"} active:
+                </div>
+                <p className="mt-1 text-[14px] text-text-2 leading-relaxed">
+                  Today’s plan is trimmed to ~2 hours (1 DSA, 30m AI/ML, 15m English) so you can focus on college exams without losing momentum.
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setReflectionOpen(true)}
-              className="self-start sm:self-center px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              Edit Reflection
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h3 className="font-semibold text-base flex items-center gap-2">
-                <Award className="h-4 w-4 text-indigo-500" />
-                Ready to wrap up today?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                Log a quick 1–5 difficulty rating and 1-line reflection to lock in your streak.
-              </p>
+          )}
+
+          {hasCarryOver && (
+            <div className="rounded-[6px] border border-border border-l-2 border-l-accent bg-surface px-4 py-3.5 flex items-start gap-3">
+              <Sparkles className="h-[14px] w-[14px] text-text-3 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent font-medium">
+                  Gentle catch-up plan:
+                </div>
+                <p className="mt-1 text-[14px] text-text-2 leading-relaxed">
+                  Up to 2 high-priority tasks from your last missed day were brought forward cleanly—no backlog pile-up.
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setReflectionOpen(true)}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-sm transition-colors"
-            >
-              Mark Day Complete
-            </button>
-          </div>
-        )}
-      </section>
+          )}
+
+          {bannerMsg && (
+            <div className="rounded-[6px] border border-border border-l-2 border-l-accent bg-surface px-4 py-3 text-[14px] text-text-2">
+              {bannerMsg}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Task Blocks & Completion: full-width single flow below 1280px, balanced 2-column notebook spread on >=1280px */}
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-2 xl:items-start xl:gap-6">
+        <div className="contents xl:flex xl:flex-col xl:gap-6">
+          {leftBlocks.map((group) => {
+            const idx = blockIndexByKey.get(group.block) ?? 0;
+            const orderClass = group.block === "DSA" ? "order-1" : "order-5";
+            return (
+              <div key={group.block} className={orderClass}>
+                <BlockCard
+                  block={group.block}
+                  index={idx}
+                  tasks={group.tasks}
+                  onToggleTask={handleToggleTask}
+                  onUpdateDsa={handleUpdateDsa}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="contents xl:flex xl:flex-col xl:gap-6">
+          {rightBlocks.map((group) => {
+            const idx = blockIndexByKey.get(group.block) ?? 0;
+            const orderClass =
+              group.block === "AI_ML"
+                ? "order-2"
+                : group.block === "PROJECTS_CAREER"
+                  ? "order-3"
+                  : "order-4";
+            return (
+              <div key={group.block} className={orderClass}>
+                <BlockCard
+                  block={group.block}
+                  index={idx}
+                  tasks={group.tasks}
+                  onToggleTask={handleToggleTask}
+                  onUpdateDsa={handleUpdateDsa}
+                />
+              </div>
+            );
+          })}
+
+          {/* Mark Day Complete Section */}
+          <section className="order-6 rounded-[8px] border border-border bg-surface px-5 sm:px-6 py-5">
+            {data.plan.isCompleted ? (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-accent shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <div>
+                    <h3 className="font-serif text-[20px] font-medium text-text leading-snug">
+                      Day {data.meta.dayNumber} Completed
+                    </h3>
+                    <p className="text-[14px] text-text-2 mt-1">
+                      Difficulty rated <span className="font-mono font-medium text-text">{data.plan.reflectionRating ?? "-"}/5</span>
+                      {data.plan.reflectionNote ? ` — “${data.plan.reflectionNote}”` : ""}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReflectionOpen(true)}
+                  className="self-start sm:self-center px-3.5 py-2 rounded-[6px] border border-border text-[13px] font-medium text-text-2 hover:bg-surface-2 hover:text-text transition-colors duration-120 ease-out"
+                >
+                  Edit Reflection
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-[20px] font-medium text-text leading-snug flex items-center gap-2">
+                    <Award className="h-4 w-4 text-accent shrink-0" strokeWidth={1.5} />
+                    Ready to wrap up today?
+                  </h3>
+                  <p className="text-[14px] text-text-2 mt-1">
+                    Log a quick 1–5 difficulty rating and 1-line reflection to lock in your streak.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReflectionOpen(true)}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-[6px] bg-accent text-white dark:text-[#141413] font-medium text-[14px] hover:opacity-90 transition-colors duration-120 ease-out shrink-0"
+                >
+                  Mark Day Complete
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
 
       {/* Desktop Keyboard Shortcuts Footer */}
-      <div className="hidden md:flex items-center justify-between text-xs text-slate-400 px-1">
+      <div className="hidden md:flex items-center justify-between font-mono text-[12px] text-text-3 pt-1">
         <button
           type="button"
           onClick={() => setShowShortcuts((s) => !s)}
-          className="inline-flex items-center gap-1.5 hover:text-slate-600 dark:hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 hover:text-text-2 transition-colors duration-120 ease-out"
         >
-          <Keyboard className="h-3.5 w-3.5" />
+          <Keyboard className="h-3.5 w-3.5" strokeWidth={1.5} />
           Keyboard shortcuts (?)
         </button>
         {showShortcuts && (
           <span>
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">1</kbd>–
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">5</kbd> jump to block ·{" "}
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">c</kbd> complete day
+            <kbd className="px-1.5 py-0.5 rounded-[4px] border border-border bg-surface-2 text-text-2">1</kbd>–
+            <kbd className="px-1.5 py-0.5 rounded-[4px] border border-border bg-surface-2 text-text-2">5</kbd> jump to block ·{" "}
+            <kbd className="px-1.5 py-0.5 rounded-[4px] border border-border bg-surface-2 text-text-2">c</kbd> complete day
           </span>
         )}
       </div>

@@ -11,10 +11,12 @@ import {
   FolderGit2,
   GraduationCap,
   LayoutDashboard,
+  Menu,
   MessageSquare,
   Moon,
   Settings,
   Sun,
+  X,
 } from "lucide-react";
 
 interface AppShellProps {
@@ -44,6 +46,7 @@ export function AppShell({
   const [theme, setTheme] = useState<"dark" | "light">(initialTheme);
   const [lightMode, setLightMode] = useState<boolean>(initialLightMode);
   const [toggling, setToggling] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function toggleTheme() {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -83,24 +86,26 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0b101d] px-3 py-5 z-30">
-        <div className="flex items-center justify-between px-2 mb-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+    <div className="min-h-screen flex flex-col sm:flex-row bg-bg text-text">
+      {/* Desktop (>=1024px) 248px Sidebar & Tablet (640-1023px) Icon Rail */}
+      <aside className="hidden sm:flex sm:w-16 lg:w-[248px] sm:flex-col sm:fixed sm:inset-y-0 sm:left-0 border-r border-border bg-bg py-6 z-30">
+        <div className="px-3 lg:px-5 mb-8 flex items-center justify-center lg:justify-start">
+          <Link href="/" className="flex items-center gap-3 min-w-0">
+            <div className="h-7 w-7 shrink-0 rounded-[6px] bg-text text-bg flex items-center justify-center font-serif font-semibold text-base leading-none">
               A
             </div>
-            <div>
-              <div className="font-semibold text-sm tracking-tight">Achiever</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="hidden lg:block min-w-0">
+              <div className="text-[15px] font-semibold leading-tight tracking-[-0.01em] text-text">
+                Achiever
+              </div>
+              <div className="font-mono text-[12px] text-text-3 leading-tight mt-0.5">
                 6-Month Prep OS
               </div>
             </div>
           </Link>
         </div>
 
-        <nav className="flex-1 space-y-1">
+        <nav className="flex-1 space-y-1 px-0">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -108,18 +113,21 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                title={item.label}
+                aria-label={item.label}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex items-center justify-center lg:justify-between px-3 lg:px-5 py-2 text-[14px] transition-colors duration-120 ease-out border-l-2 ${
                   active
-                    ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
+                    ? "border-accent text-text font-medium"
+                    : "border-transparent text-text-2 hover:text-text font-normal"
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4" />
-                  {item.label}
+                <span className="flex items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  <span className="hidden lg:inline">{item.label}</span>
                 </span>
                 {item.phase > 1 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-400">
+                  <span className="hidden lg:inline-block font-mono text-[10px] leading-none px-1.5 py-0.5 rounded-full border border-border text-text-3 tabular-nums">
                     P{item.phase}
                   </span>
                 )}
@@ -128,100 +136,181 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="pt-3 mx-3 lg:mx-5 border-t border-border space-y-1">
           <button
             type="button"
             onClick={toggleExamMode}
             disabled={toggling}
-            className={`w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium border transition-colors ${
-              lightMode
-                ? "border-amber-500/50 bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
-                : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60"
-            }`}
+            className="w-full flex items-center justify-center lg:justify-between py-2 text-[13px] text-text-2 hover:text-text transition-colors duration-120 ease-out disabled:opacity-60"
             title="Cuts daily plan to ~2 hours for college exams or heavy days"
+            aria-label="Exam / Light Mode"
           >
-            <span className="flex items-center gap-2">
-              <GraduationCap className="h-4 w-4" />
-              Exam / Light Mode
+            <span className="flex items-center gap-2.5">
+              <GraduationCap className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              <span className="hidden lg:inline">Exam / Light Mode</span>
             </span>
-            <span className="font-semibold">{lightMode ? "ON" : "OFF"}</span>
+            <span
+              className={`hidden lg:inline font-mono text-[12px] tabular-nums ${
+                lightMode ? "text-accent font-medium" : "text-text-3"
+              }`}
+            >
+              {lightMode ? "ON" : "OFF"}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            className="w-full flex items-center justify-center lg:justify-between py-2 text-[13px] text-text-2 hover:text-text transition-colors duration-120 ease-out"
+            title={`Theme: ${theme}`}
+            aria-label="Theme"
           >
-            <span className="flex items-center gap-2">
-              {theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              Theme
+            <span className="flex items-center gap-2.5">
+              {theme === "dark" ? (
+                <Moon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              ) : (
+                <Sun className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              )}
+              <span className="hidden lg:inline">Theme</span>
             </span>
-            <span className="capitalize">{theme}</span>
+            <span className="hidden lg:inline font-mono text-[12px] capitalize text-text-3">
+              {theme}
+            </span>
           </button>
         </div>
       </aside>
 
-      {/* Mobile Top Bar */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0b101d]/90 backdrop-blur">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
-            A
+      {/* Mobile (<640px) Top Bar with Menu Button */}
+      <header className="sm:hidden sticky top-0 z-30 border-b border-border bg-bg">
+        <div className="flex items-center justify-between px-5 py-3">
+          <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileMenuOpen(false)}>
+            <div className="h-7 w-7 rounded-[6px] bg-text text-bg flex items-center justify-center font-serif font-semibold text-base leading-none">
+              A
+            </div>
+            <span className="text-[15px] font-semibold tracking-[-0.01em] text-text">
+              Achiever
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleExamMode}
+              disabled={toggling}
+              className={`flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-mono border transition-colors duration-120 ease-out ${
+                lightMode
+                  ? "border-accent text-accent bg-accent-soft"
+                  : "border-border text-text-2 hover:text-text"
+              }`}
+            >
+              <GraduationCap className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>{lightMode ? "Exam ON" : "Exam"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2 rounded-[6px] border border-border text-text-2 hover:text-text transition-colors duration-120 ease-out"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <Moon className="h-4 w-4" strokeWidth={1.5} />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              className="p-2 rounded-[6px] border border-border text-text-2 hover:text-text transition-colors duration-120 ease-out"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={1.5} />
+              )}
+            </button>
           </div>
-          <span className="font-semibold text-sm">Achiever</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleExamMode}
-            disabled={toggling}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border ${
-              lightMode
-                ? "border-amber-500/50 bg-amber-50 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
-                : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-            }`}
-          >
-            <GraduationCap className="h-3.5 w-3.5" />
-            {lightMode ? "Exam ON" : "Exam"}
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-          >
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="border-t border-border bg-surface px-5 py-3 space-y-1">
+            <nav className="space-y-0.5">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center justify-between py-2 pl-3 pr-1 text-[14px] border-l-2 transition-colors duration-120 ease-out ${
+                      active
+                        ? "border-accent text-text font-medium"
+                        : "border-transparent text-text-2 hover:text-text"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                      {item.label}
+                    </span>
+                    {item.phase > 1 && (
+                      <span className="font-mono text-[10px] leading-none px-1.5 py-0.5 rounded-full border border-border text-text-3 tabular-nums">
+                        P{item.phase}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="pt-2 mt-2 border-t border-border space-y-0.5">
+              <button
+                type="button"
+                onClick={toggleExamMode}
+                disabled={toggling}
+                className="w-full flex items-center justify-between py-2 text-[13px] text-text-2 hover:text-text transition-colors duration-120 ease-out"
+                title="Cuts daily plan to ~2 hours for college exams or heavy days"
+              >
+                <span className="flex items-center gap-2.5">
+                  <GraduationCap className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  Exam / Light Mode
+                </span>
+                <span className={`font-mono text-[12px] ${lightMode ? "text-accent font-medium" : "text-text-3"}`}>
+                  {lightMode ? "ON" : "OFF"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="w-full flex items-center justify-between py-2 text-[13px] text-text-2 hover:text-text transition-colors duration-120 ease-out"
+              >
+                <span className="flex items-center gap-2.5">
+                  {theme === "dark" ? (
+                    <Moon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  ) : (
+                    <Sun className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  )}
+                  Theme
+                </span>
+                <span className="font-mono text-[12px] capitalize text-text-3">
+                  {theme}
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 md:pl-60 pb-20 md:pb-10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-8">{children}</div>
+      {/* Main Content: fills full available width with balanced editorial padding */}
+      <main className="flex-1 min-w-0 sm:pl-16 lg:pl-[248px]">
+        <div className="w-full p-5 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
+          {children}
+        </div>
       </main>
-
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0b101d]/95 backdrop-blur grid grid-cols-5">
-        {NAV_ITEMS.slice(0, 4)
-          .concat(NAV_ITEMS[6])
-          .map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex flex-col items-center justify-center py-2 text-[11px] font-medium ${
-                  active
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-slate-500 dark:text-slate-400"
-                }`}
-              >
-                <Icon className="h-4 w-4 mb-0.5" />
-                {item.label}
-              </Link>
-            );
-          })}
-      </nav>
     </div>
   );
 }
