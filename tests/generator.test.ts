@@ -164,4 +164,35 @@ describe("buildPlanBlueprint", () => {
     const dsaTasks = plan.tasks.filter((t) => t.block === "DSA");
     expect(dsaTasks.some((t) => t.title.includes("Reverse Linked List"))).toBe(true);
   });
+
+  it("generates distinct Mon-Fri AI/ML and Career steps for Weeks 5-26 instead of identical text", () => {
+    const mon = buildPlanBlueprint({
+      date: "2027-01-11", // Monday
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [],
+      loadAdjustment: 0,
+      roadmapDay: null,
+      weekTemplate: sampleWeekTemplate,
+      revisitProblems: [],
+    });
+    const tue = buildPlanBlueprint({
+      date: "2027-01-12", // Tuesday
+      startDate: "2026-12-09",
+      lightMode: false,
+      examRanges: [],
+      loadAdjustment: 0,
+      roadmapDay: null,
+      weekTemplate: sampleWeekTemplate,
+      revisitProblems: [],
+    });
+
+    const monAiml = mon.tasks.find((t) => t.block === "AI_ML")?.title;
+    const tueAiml = tue.tasks.find((t) => t.block === "AI_ML")?.title;
+    const monCareer = mon.tasks.find((t) => t.block === "PROJECTS_CAREER")?.title;
+    const tueCareer = tue.tasks.find((t) => t.block === "PROJECTS_CAREER")?.title;
+
+    expect(monAiml).not.toBe(tueAiml);
+    expect(monCareer).not.toBe(tueCareer);
+  });
 });

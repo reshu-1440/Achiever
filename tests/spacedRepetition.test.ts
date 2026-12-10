@@ -3,6 +3,7 @@ import { computeNextRevisit } from "@/lib/planner/spacedRepetition";
 import {
   computeNextDayLoadAdjustment,
   computeUpdatedStreak,
+  didExamProtectGap,
 } from "@/lib/planner/adaptiveLoad";
 
 describe("computeNextRevisit (1, 3, 7, 21 days)", () => {
@@ -101,6 +102,30 @@ describe("computeUpdatedStreak", () => {
       currentStreak: 2,
       longestStreak: 2,
       lastCompletedDate: "2026-12-09",
+    });
+  });
+
+  it("preserves and increments streak when skipped gap days are inside an exam range and freezeStreakOnExam is enabled", () => {
+    const examRanges = [
+      { id: "ex1", label: "End-Sem", startDate: "2026-12-13", endDate: "2026-12-18" },
+    ];
+    expect(didExamProtectGap("2026-12-12", "2026-12-15", examRanges)).toBe(true);
+    expect(didExamProtectGap("2026-12-11", "2026-12-15", examRanges)).toBe(false); // 12th not in exam
+
+    expect(
+      computeUpdatedStreak({
+        currentStreak: 4,
+        longestStreak: 4,
+        lastCompletedDate: "2026-12-12",
+        completedDate: "2026-12-15",
+        yesterdayDate: "2026-12-14",
+        freezeStreakOnExam: true,
+        examRanges,
+      })
+    ).toEqual({
+      currentStreak: 5,
+      longestStreak: 5,
+      lastCompletedDate: "2026-12-15",
     });
   });
 });
