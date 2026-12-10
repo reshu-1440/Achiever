@@ -31,6 +31,7 @@ describe("Phase 4 settings & exam range validators", () => {
       updateSettingsSchema.safeParse({
         reminderEnabled: true,
         reminderTime: "18:00",
+        fullWeekendMode: true,
       }).success
     ).toBe(true);
 
