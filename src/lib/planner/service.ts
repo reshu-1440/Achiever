@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import {
   addDays,
@@ -26,11 +27,14 @@ function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {
   }
 }
 
-export async function getOrCreateSettings() {
-  return prisma.appSettings.upsert({
-    where: { id: 1 },
-    update: {},
-    create: {
+// Deduplicate AppSettings lookups within the same server request (layout + page)
+// and avoid write-locking `upsert` on every read.
+export const getOrCreateSettings = cache(async () => {
+  const existing = await prisma.appSettings.findUnique({ where: { id: 1 } });
+  if (existing) return existing;
+
+  return prisma.appSettings.create({
+    data: {
       id: 1,
       startDate: "2026-12-09",
       planDays: 180,
@@ -42,26 +46,38 @@ export async function getOrCreateSettings() {
       weeklyAppTarget: 5,
     },
   });
-}
+});
 
 /**
  * Loads or generates the DailyPlan for `targetDate` (defaults to local today).
  */
 export async function getOrCreateDailyPlan(targetDate?: string) {
-  const date = targetDate ?? getTodayLocalDate();
-  const settings = await getOrCreateSettings();
+  const today = getTodayLocalDate();
+  const date = targetDate ?? today;
+
+  // Fetch settings, existing plan, and latest weekly review in a single parallel batch
+  const [settings, existingPlan, latestReview] = await Promise.all([
+    getOrCreateSettings(),
+    prisma.dailyPlan.findUnique({
+      where: { date },
+      include: {
+        tasks: {
+          orderBy: { sortOrder: "asc" },
+        },
+      },
+    }),
+    prisma.weeklyReview.findFirst({
+      where: { weekStartDate: { lt: date } },
+      orderBy: { weekStartDate: "desc" },
+      select: { weekStartDate: true, toChange: true },
+    }),
+  ]);
+
   const examRanges = safeJsonParse<ExamRange[]>(settings.examRangesJson, []);
   const activeExam = findActiveExamRange(date, examRanges);
   const isExamModeActive = settings.lightMode || activeExam !== null;
 
-  let plan = await prisma.dailyPlan.findUnique({
-    where: { date },
-    include: {
-      tasks: {
-        orderBy: { sortOrder: "asc" },
-      },
-    },
-  });
+  let plan = existingPlan;
 
   const dayNumber = computePlanDayNumber(settings.startDate, date);
   const weekNumber = Math.min(26, Math.max(1, Math.ceil(dayNumber / 7)));
@@ -267,12 +283,6 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
     });
   }
 
-  const latestReview = await prisma.weeklyReview.findFirst({
-    where: { weekStartDate: { lt: date } },
-    orderBy: { weekStartDate: "desc" },
-    select: { weekStartDate: true, toChange: true },
-  });
-
   return {
     plan,
     meta: {
@@ -287,7 +297,7 @@ export async function getOrCreateDailyPlan(targetDate?: string) {
       lastCompletedDate: settings.lastCompletedDate,
       theme: settings.theme,
       hasGeminiKey: Boolean(settings.geminiApiKey),
-      today: getTodayLocalDate(),
+      today,
       fullWeekendMode: settings.fullWeekendMode,
       lastWeeklyReview: latestReview,
     },

@@ -7,11 +7,37 @@
  * Doing calendar math at UTC noon avoids timezone and DST off-by-one bugs.
  */
 
-export function formatLocalDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+export function formatLocalDate(date: Date, timeZone = "Asia/Kolkata"): string {
+  try {
+    // en-CA formats reliably as YYYY-MM-DD in the target timezone (fixes UTC servers like Vercel)
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  } catch {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
 }
 
 export function getTodayLocalDate(): string {
@@ -42,15 +68,17 @@ export function getDayOfWeek(dateStr: string): number {
   return parseDateAtNoonUTC(dateStr).getUTCDay();
 }
 
+/**
+ * Deterministic readable date formatter ("Thu, 10 Dec 2026") so server and
+ * browser never differ on ICU comma formatting (prevents React hydration #418).
+ */
 export function formatReadableDate(dateStr: string): string {
   const dt = parseDateAtNoonUTC(dateStr);
-  return dt.toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  const weekday = WEEKDAYS[dt.getUTCDay()];
+  const day = dt.getUTCDate();
+  const month = MONTHS[dt.getUTCMonth()];
+  const year = dt.getUTCFullYear();
+  return `${weekday}, ${day} ${month} ${year}`;
 }
 
 /**
