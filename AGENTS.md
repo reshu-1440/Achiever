@@ -15,3 +15,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Feature Development & Git Workflow Rules
+
+For every feature or phase implemented in this repository, follow this order:
+
+1. **Implement:** Write clean, well-commented code following the project's conventions and editorial UI tokens.
+2. **Test & Verify:** Before finalizing or committing, run unit tests (`npm test`), linter (`npm run lint`), production build (`npm run build`), and verify changed pages/APIs against the local SQLite database.
+3. **Feature-by-Feature Commits:** At the end of each task or phase, commit changes **feature by feature** (not all in one single commit) using clear, conventional commit messages that describe each implemented feature (e.g., `feat(projects): ...`, `feat(internships): ...`, `test(...): ...`). Never commit `.env` or `prisma/*.db`.
+
