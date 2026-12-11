@@ -9,8 +9,8 @@ Goal: Land an SWE / ML / Data / Startup internship within 6 months (Dec 2026 –
 Daily Budget: 4–5 hrs/day Mon–Fri + Full Weekends Free (~90–105 min/day during College Exams)
 
 ## 1. Quick Daily Workflow (Every Single Day)
-1. Open Today (/) at your fixed reminder time (e.g., 6:00 PM).
-2. Start the timer on Block 01 · DSA (C++) and work block-by-block.
+1. Open Today (/) at your fixed reminder time (e.g., 6:00 PM). Study days roll over at 5:00 AM IST, so late-night sessions past 12:00 AM stay on the same day.
+2. Start the timer on Block 01 · DSA (C++) (runs in the background even when you switch tabs to LeetCode) and work block-by-block. Use the 25m sprint to push without hints for 25 min, or toggle it to the full block timer.
 3. For each DSA problem: spend 25–35 min max. If stuck, read a hint, finish coding it, mark Solved / Needed hint / Couldn't solve, and write a 2-line pattern note. Spaced repetition auto-schedules revisits at 1, 3, 7, and 21 days.
 4. For 02 · AI / ML (Python): click Copy study prompt (or Preview) to learn with an LLM first, then write real Python code.
 5. For 04 · English & Communication (Non-negotiable daily):
@@ -55,7 +55,8 @@ const GUIDE_SECTIONS = [
   {
     title: "1. Daily Workflow (Follow Every Day)",
     items: [
-      "Open Today (/) at your reminder time and start the timer on Block 01 · DSA (C++).",
+      "Open Today (/) at your reminder time and start the timer on Block 01 · DSA (C++). Timers keep ticking in the background when you switch tabs to LeetCode.",
+      "Study day updates at 5:00 AM IST (not midnight), so late-night sessions after 12:00 AM still count toward the current day.",
       "DSA rule: 25–35 min max per problem. Mark Solved / Needed hint / Couldn't solve and write a 2-line pattern note so spaced repetition schedules 1, 3, 7, 21 day revisits.",
       "AI / ML: Click Copy study prompt (or Preview) to learn the concept actively with an LLM, then spend half the block coding in Python.",
       "English (non-negotiable daily): 10m read aloud + mandatory 2-min speaking countdown + 5 new words (/english#vocab) + 3 mistakes (/english#mistakes).",

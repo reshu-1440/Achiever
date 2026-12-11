@@ -76,6 +76,7 @@ function parseMeta(raw: string | null): ParsedTaskMeta {
 interface BlockCardProps {
   block: BlockKey;
   index: number;
+  planDate: string;
   tasks: TodayTaskDTO[];
   isReadOnly?: boolean;
   onToggleTask: (taskId: number, nextCompleted: boolean) => void;
@@ -92,6 +93,7 @@ interface BlockCardProps {
 export function BlockCard({
   block,
   index,
+  planDate,
   tasks,
   isReadOnly = false,
   onToggleTask,
@@ -140,7 +142,11 @@ export function BlockCard({
           >
             {doneCount}/{tasks.length}
           </span>
-          <FocusTimer blockMinutes={totalMinutes} />
+          <FocusTimer
+            blockMinutes={totalMinutes}
+            storageKey={`${planDate}:${block}`}
+            blockLabel={meta.title}
+          />
         </div>
       </div>
 

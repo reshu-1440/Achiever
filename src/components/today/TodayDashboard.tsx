@@ -463,6 +463,7 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                 <BlockCard
                   block={group.block}
                   index={idx}
+                  planDate={data.plan.date}
                   tasks={group.tasks}
                   isReadOnly={isFuturePreview}
                   onToggleTask={handleToggleTask}
@@ -488,6 +489,7 @@ export function TodayDashboard({ initialData }: { initialData: TodayResponseDTO 
                 <BlockCard
                   block={group.block}
                   index={idx}
+                  planDate={data.plan.date}
                   tasks={group.tasks}
                   isReadOnly={isFuturePreview}
                   onToggleTask={handleToggleTask}

@@ -25,6 +25,7 @@ export function SpeakingCountdown({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const endAtMsRef = useRef<number | null>(null);
 
   function stopMicStream() {
     if (recorderRef.current && recorderRef.current.state !== "inactive") {
@@ -46,24 +47,38 @@ export function SpeakingCountdown({
 
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setRunning(false);
-          stopMicStream();
-          if (!isCompleted) {
-            onComplete();
-          }
-          return 0;
+
+    const syncRemaining = () => {
+      if (endAtMsRef.current === null) return;
+      const rem = Math.max(0, Math.ceil((endAtMsRef.current - Date.now()) / 1000));
+      setSecondsLeft(rem);
+      if (rem <= 0) {
+        endAtMsRef.current = null;
+        setRunning(false);
+        stopMicStream();
+        if (!isCompleted) {
+          onComplete();
         }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
+      }
+    };
+
+    const id = window.setInterval(syncRemaining, 250);
+    document.addEventListener("visibilitychange", syncRemaining);
+    window.addEventListener("focus", syncRemaining);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", syncRemaining);
+      window.removeEventListener("focus", syncRemaining);
+    };
   }, [running, isCompleted, onComplete]);
 
   async function toggleRun() {
     if (running) {
+      if (endAtMsRef.current !== null) {
+        const rem = Math.max(0, Math.ceil((endAtMsRef.current - Date.now()) / 1000));
+        setSecondsLeft(rem);
+      }
+      endAtMsRef.current = null;
       setRunning(false);
       if (recorderRef.current?.state === "recording") {
         recorderRef.current.pause();
@@ -103,10 +118,14 @@ export function SpeakingCountdown({
       recorderRef.current.resume();
     }
 
+    const baseSec = secondsLeft > 0 ? secondsLeft : DURATION;
+    if (secondsLeft <= 0) setSecondsLeft(DURATION);
+    endAtMsRef.current = Date.now() + baseSec * 1000;
     setRunning(true);
   }
 
   function reset() {
+    endAtMsRef.current = null;
     setRunning(false);
     stopMicStream();
     setSecondsLeft(DURATION);
