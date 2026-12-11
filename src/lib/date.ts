@@ -40,8 +40,16 @@ export function formatLocalDate(date: Date, timeZone = "Asia/Kolkata"): string {
   }
 }
 
-export function getTodayLocalDate(): string {
-  return formatLocalDate(new Date());
+export const STUDY_DAY_CUTOFF_HOUR = 5; // Study day rolls over at 5:00 AM IST instead of midnight
+
+/**
+ * Returns the active study date (YYYY-MM-DD in Asia/Kolkata) using a 5:00 AM cutoff.
+ * Between 00:00 and 04:59 IST, late-night sessions stay on the previous calendar date
+ * and roll over to the next day cleanly at 5:00 AM IST.
+ */
+export function getTodayLocalDate(now: Date = new Date()): string {
+  const shifted = new Date(now.getTime() - STUDY_DAY_CUTOFF_HOUR * 60 * 60 * 1000);
+  return formatLocalDate(shifted);
 }
 
 export function parseDateAtNoonUTC(dateStr: string): Date {

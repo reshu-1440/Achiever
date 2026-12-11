@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, X } from "lucide-react";
+import { getTodayLocalDate } from "@/lib/date";
 
 interface ReminderWatcherProps {
   initialEnabled: boolean;
@@ -17,11 +18,7 @@ function getLocalHHMM(): string {
 }
 
 function getLocalTodayKey(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `achiever_reminded_${y}-${m}-${d}`;
+  return `achiever_reminded_${getTodayLocalDate()}`;
 }
 
 export function ReminderWatcher({
